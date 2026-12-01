@@ -246,6 +246,9 @@ header .brand{font-size:1.5em;font-weight:bold;margin:0.3em 0;}
 .svc-links{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:16px;}
 .svc-links a{display:block;background:#e6f4f6;color:#007b8f;font-weight:bold;text-decoration:none;padding:12px 14px;border-radius:10px;}
 .card li a{color:#007b8f;font-weight:bold;}
+.steps{counter-reset:s;list-style:none;padding:0;}
+.steps li{counter-increment:s;padding:8px 0 8px 46px;position:relative;}
+.steps li:before{content:counter(s);position:absolute;left:0;top:6px;width:32px;height:32px;border-radius:50%;background:#007b8f;color:#fff;text-align:center;line-height:32px;font-weight:bold;}
 </style>
 </head>
 
@@ -365,6 +368,30 @@ Phúc Diễn, Xuân Phương, Cầu Giấy, Thanh Xuân, Tây Hồ và khu vực
 </ul>
 </div>
 
+<div id="quytrinh" class="card">
+<h2>Quy trình thuê người tại Diên Hồng</h2>
+<ol class="steps">
+<li><b>Gọi hoặc nhắn Zalo <a href="tel:0343958091">0343 958 091</a></b>: cho biết nhu cầu, địa chỉ và thời gian cần người.</li>
+<li><b>Tư vấn và báo giá</b> theo khối lượng công việc thực tế.</li>
+<li><b>Giới thiệu người phù hợp</b>: có người nhanh trong ngày, gấp có thể sau khoảng 2 giờ.</li>
+<li><b>Ký hợp đồng rõ ràng</b> trước khi người làm bắt đầu.</li>
+<li><b>Theo dõi, hỗ trợ</b>: chưa ưng ý thì được đổi người miễn phí.</li>
+</ol>
+</div>
+
+<div id="khuvuc" class="card">
+<h2>Khu vực Diên Hồng phục vụ</h2>
+<ul class="svc-links">
+<li><a href="khu-vuc/giup-viec-phuc-dien-xuan-phuong.html">📍 Phúc Diễn – Xuân Phương</a></li>
+<li><a href="khu-vuc/giup-viec-bac-tu-liem.html">📍 Bắc Từ Liêm</a></li>
+<li><a href="khu-vuc/giup-viec-nam-tu-liem.html">📍 Nam Từ Liêm</a></li>
+<li><a href="khu-vuc/giup-viec-cau-giay.html">📍 Cầu Giấy</a></li>
+<li><a href="khu-vuc/giup-viec-thanh-xuan.html">📍 Thanh Xuân</a></li>
+<li><a href="khu-vuc/giup-viec-tay-ho.html">📍 Tây Hồ</a></li>
+</ul>
+<p style="margin-top:14px;">🧧 <a href="dich-vu/giup-viec-tet.html" style="color:#c62828;font-weight:bold;">Đặt người giúp việc dịp Tết 2027</a> · 👩‍🍳 <a href="tuyen-dung/tuyen-nguoi-giup-viec.html" style="color:#007b8f;font-weight:bold;">Tuyển người giúp việc</a></p>
+</div>
+
 <div id="banggia" class="card price-box">
 <h2>🔥 Bảng giá dịch vụ</h2>
 
@@ -441,7 +468,7 @@ loading="lazy">
 </div>
 
 <footer>
-© 2026 Trung tâm giúp việc Diên Hồng; Điện thoại: 0343 958 091 · <a href="blog.html" style="color:#ffeb3b">Kinh nghiệm hay</a>
+© 2026 Trung tâm giúp việc Diên Hồng; Điện thoại: 0343 958 091 · <a href="blog.html" style="color:#ffeb3b">Kinh nghiệm hay</a> · <a href="tuyen-dung/tuyen-nguoi-giup-viec.html" style="color:#ffeb3b">Tuyển dụng</a>
 </footer>
 
 <a href="tel:0343958091" class="call">📞</a>
