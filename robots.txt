@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /
+Disallow: /backup
+Disallow: /blog-bakup
+Disallow: /index-backup
+Disallow: /index-seo-v1
+Disallow: /index-seo-v2
+
+Sitemap: https://giupviecdienhong.vn/sitemap.xml
