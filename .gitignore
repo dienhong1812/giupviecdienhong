@@ -1,1 +1,10 @@
+# File tiện ích chỉ dùng trên máy, không cần đưa lên website
+*.bat
 ket-qua-day-len.txt
+
+# Rác hệ điều hành / trình soạn thảo
+Thumbs.db
+desktop.ini
+.DS_Store
+*.swp
+*~

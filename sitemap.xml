@@ -1,22 +1,24 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://giupviecdienhong.vn/</loc><lastmod>2026-12-09</lastmod><changefreq>weekly</changefreq><priority>1.0</priority></url>
-  <url><loc>https://giupviecdienhong.vn/blog.html</loc><lastmod>2026-12-09</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
-  <url><loc>https://giupviecdienhong.vn/dich-vu/giup-viec-theo-gio.html</loc><lastmod>2026-12-09</lastmod><changefreq>monthly</changefreq><priority>0.9</priority></url>
-  <url><loc>https://giupviecdienhong.vn/dich-vu/giup-viec-o-lai.html</loc><lastmod>2026-12-09</lastmod><changefreq>monthly</changefreq><priority>0.9</priority></url>
-  <url><loc>https://giupviecdienhong.vn/dich-vu/cham-soc-nguoi-gia.html</loc><lastmod>2026-12-09</lastmod><changefreq>monthly</changefreq><priority>0.9</priority></url>
-  <url><loc>https://giupviecdienhong.vn/dich-vu/cham-tre-cham-be.html</loc><lastmod>2026-12-09</lastmod><changefreq>monthly</changefreq><priority>0.9</priority></url>
-  <url><loc>https://giupviecdienhong.vn/dich-vu/cham-nguoi-benh-vien.html</loc><lastmod>2026-12-09</lastmod><changefreq>monthly</changefreq><priority>0.9</priority></url>
-  <url><loc>https://giupviecdienhong.vn/dich-vu/cham-nguoi-an-xong.html</loc><lastmod>2026-12-09</lastmod><changefreq>monthly</changefreq><priority>0.9</priority></url>
-  <url><loc>https://giupviecdienhong.vn/khu-vuc/giup-viec-phuc-dien-xuan-phuong.html</loc><lastmod>2026-12-09</lastmod><changefreq>monthly</changefreq><priority>0.9</priority></url>
-  <url><loc>https://giupviecdienhong.vn/khu-vuc/giup-viec-bac-tu-liem.html</loc><lastmod>2026-12-09</lastmod><changefreq>monthly</changefreq><priority>0.9</priority></url>
-  <url><loc>https://giupviecdienhong.vn/khu-vuc/giup-viec-nam-tu-liem.html</loc><lastmod>2026-12-09</lastmod><changefreq>monthly</changefreq><priority>0.9</priority></url>
-  <url><loc>https://giupviecdienhong.vn/khu-vuc/giup-viec-cau-giay.html</loc><lastmod>2026-12-09</lastmod><changefreq>monthly</changefreq><priority>0.9</priority></url>
-  <url><loc>https://giupviecdienhong.vn/khu-vuc/giup-viec-thanh-xuan.html</loc><lastmod>2026-12-09</lastmod><changefreq>monthly</changefreq><priority>0.9</priority></url>
-  <url><loc>https://giupviecdienhong.vn/khu-vuc/giup-viec-tay-ho.html</loc><lastmod>2026-12-09</lastmod><changefreq>monthly</changefreq><priority>0.9</priority></url>
-  <url><loc>https://giupviecdienhong.vn/dich-vu/giup-viec-tet.html</loc><lastmod>2026-12-09</lastmod><changefreq>monthly</changefreq><priority>0.9</priority></url>
-  <url><loc>https://giupviecdienhong.vn/tuyen-dung/tuyen-nguoi-giup-viec.html</loc><lastmod>2026-12-09</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://giupviecdienhong.vn/chinh-sach/bao-hanh-doi-nguoi.html</loc><lastmod>2026-12-09</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://giupviecdienhong.vn/</loc><lastmod>2026-12-11</lastmod><changefreq>weekly</changefreq><priority>1.0</priority></url>
+  <url><loc>https://giupviecdienhong.vn/blog.html</loc><lastmod>2026-12-11</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
+  <url><loc>https://giupviecdienhong.vn/dich-vu/giup-viec-theo-gio.html</loc><lastmod>2026-12-11</lastmod><changefreq>monthly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://giupviecdienhong.vn/dich-vu/giup-viec-o-lai.html</loc><lastmod>2026-12-11</lastmod><changefreq>monthly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://giupviecdienhong.vn/dich-vu/cham-soc-nguoi-gia.html</loc><lastmod>2026-12-11</lastmod><changefreq>monthly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://giupviecdienhong.vn/dich-vu/cham-tre-cham-be.html</loc><lastmod>2026-12-11</lastmod><changefreq>monthly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://giupviecdienhong.vn/dich-vu/cham-nguoi-benh-vien.html</loc><lastmod>2026-12-11</lastmod><changefreq>monthly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://giupviecdienhong.vn/dich-vu/cham-nguoi-an-xong.html</loc><lastmod>2026-12-11</lastmod><changefreq>monthly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://giupviecdienhong.vn/khu-vuc/giup-viec-phuc-dien-xuan-phuong.html</loc><lastmod>2026-12-11</lastmod><changefreq>monthly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://giupviecdienhong.vn/khu-vuc/giup-viec-bac-tu-liem.html</loc><lastmod>2026-12-11</lastmod><changefreq>monthly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://giupviecdienhong.vn/khu-vuc/giup-viec-nam-tu-liem.html</loc><lastmod>2026-12-11</lastmod><changefreq>monthly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://giupviecdienhong.vn/khu-vuc/giup-viec-cau-giay.html</loc><lastmod>2026-12-11</lastmod><changefreq>monthly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://giupviecdienhong.vn/khu-vuc/giup-viec-thanh-xuan.html</loc><lastmod>2026-12-11</lastmod><changefreq>monthly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://giupviecdienhong.vn/khu-vuc/giup-viec-tay-ho.html</loc><lastmod>2026-12-11</lastmod><changefreq>monthly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://giupviecdienhong.vn/dich-vu/giup-viec-tet.html</loc><lastmod>2026-12-11</lastmod><changefreq>monthly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://giupviecdienhong.vn/tuyen-dung/tuyen-nguoi-giup-viec.html</loc><lastmod>2026-12-11</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://giupviecdienhong.vn/chinh-sach/bao-hanh-doi-nguoi.html</loc><lastmod>2026-12-11</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://giupviecdienhong.vn/bai-viet/cham-nguoi-an-xong.html</loc><lastmod>2026-12-11</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://giupviecdienhong.vn/bai-viet/giup-viec-thanh-xuan.html</loc><lastmod>2026-12-10</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://giupviecdienhong.vn/bai-viet/giup-viec-cau-giay.html</loc><lastmod>2026-12-09</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://giupviecdienhong.vn/bai-viet/hop-dong-thue-giup-viec-gia-dinh.html</loc><lastmod>2026-12-08</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://giupviecdienhong.vn/bai-viet/co-nen-thue-giup-viec-theo-gio-hay-giup-viec-o-lai.html</loc><lastmod>2026-12-07</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
@@ -25,6 +27,5 @@
   <url><loc>https://giupviecdienhong.vn/bai-viet/checklist-don-nha-theo-gio.html</loc><lastmod>2026-12-04</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://giupviecdienhong.vn/bai-viet/giup-viec-phuc-dien-xuan-phuong.html</loc><lastmod>2026-12-03</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://giupviecdienhong.vn/bai-viet/cham-soc-nguoi-gia-tai-nha.html</loc><lastmod>2026-12-02</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://giupviecdienhong.vn/bai-viet/kinh-nghiem-thue-nguoi-giup-viec-o-lai-cho-gia-dinh-co-con-nho.html</loc><lastmod>2026-12-02</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://giupviecdienhong.vn/bai-viet/gia-thue-giup-viec-theo-gio-tai-ha-noi.html</loc><lastmod>2026-12-01</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
 </urlset>
