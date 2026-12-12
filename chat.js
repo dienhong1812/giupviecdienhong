@@ -71,7 +71,7 @@
   }
 
   var CSS = '#dhc,#dhp{position:fixed;right:20px;z-index:99998;font-family:Roboto,Arial,sans-serif}'
-    + '#dhc{bottom:144px;background:#0f766e;color:#fff;border:0;padding:13px 16px;border-radius:50px;font-size:15px;font-weight:600;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer;display:flex;align-items:center;gap:7px}'
+    + '#dhc{bottom:18px;background:#0f766e;color:#fff;border:0;padding:13px 16px;border-radius:50px;font-size:15px;font-weight:600;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer;display:flex;align-items:center;gap:7px}'
     + '#dhc:hover{background:#115e59}'
     + '#dhp{bottom:20px;width:330px;max-width:calc(100vw - 24px);height:470px;max-height:calc(100vh - 40px);background:#fff;border-radius:14px;box-shadow:0 10px 40px rgba(0,0,0,.3);display:none;flex-direction:column;overflow:hidden}'
     + '#dhp.on{display:flex}'

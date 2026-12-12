@@ -254,19 +254,122 @@ header .brand{font-size:1.5em;font-weight:bold;margin:0.3em 0;}
 .stats b{display:block;font-size:26px;color:#c62828;}
 .stats span{font-size:14px;color:#00606f;}
 </style>
+
+<style>
+:root{--dh:#007b8f;--dh-dark:#00596b;--dh-light:#e6f4f6;--ink:#17323a;--red:#e53935}
+
+/* --- Thanh tren: gon, dinh, kinh mo --- */
+header{position:sticky;top:0;z-index:40;padding:0;background:rgba(0,123,143,.92);
+  -webkit-backdrop-filter:saturate(1.6) blur(14px);backdrop-filter:saturate(1.6) blur(14px);
+  box-shadow:0 2px 20px rgba(0,60,72,.22);text-align:left}
+.dh-bar{display:flex;align-items:center;gap:10px;max-width:1080px;margin:auto;padding:9px 14px}
+.dh-logo{width:34px;height:34px;border-radius:10px;flex:none}
+.dh-name{display:flex;flex-direction:column;line-height:1.15;min-width:0}
+.dh-name b{color:#fff;font-size:15px;letter-spacing:.3px;white-space:nowrap}
+.dh-name span{color:#bfe9f1;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dh-call{margin-left:auto;display:flex;align-items:center;gap:6px;flex:none;
+  background:#fff;color:var(--dh-dark)!important;font-weight:800;font-size:14px;
+  padding:8px 13px;border-radius:999px;text-decoration:none;box-shadow:0 3px 10px rgba(0,0,0,.18)}
+header .brand,header>p{display:none}
+
+/* --- Menu: mot hang truot ngang, khong xuong 3 dong --- */
+nav{position:static;display:flex;gap:7px;overflow-x:auto;white-space:nowrap;
+  padding:9px 12px;background:#fff;border-bottom:1px solid #e3eaec;box-shadow:none;
+  scrollbar-width:none;-webkit-overflow-scrolling:touch}
+nav::-webkit-scrollbar{display:none}
+nav a{flex:none;margin:0;padding:7px 14px;border-radius:999px;background:var(--dh-light);
+  color:var(--dh-dark);font-size:14px;font-weight:600;text-decoration:none}
+
+/* --- Form nhieu buoc --- */
+#timnguoi{position:relative;padding:22px 14px 30px;
+  background:linear-gradient(160deg,#00596b 0%,#007b8f 55%,#00a0b6 100%)}
+#timnguoi:before{content:"";position:absolute;inset:0;opacity:.5;pointer-events:none;
+  background:radial-gradient(60% 45% at 18% 8%,rgba(255,255,255,.3),transparent 70%),
+             radial-gradient(50% 40% at 88% 92%,rgba(255,214,102,.28),transparent 70%)}
+.dh-glass{position:relative;max-width:620px;margin:auto;border-radius:22px;padding:20px 18px 22px;
+  background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);
+  -webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5);
+  box-shadow:0 18px 50px rgba(0,40,50,.3)}
+.dh-glass h2{color:#fff;margin:0 0 4px;font-size:23px;line-height:1.28}
+.dh-sub{color:#d6f1f7;font-size:14px;margin:0 0 16px}
+.dh-prog{height:5px;border-radius:99px;background:rgba(255,255,255,.22);overflow:hidden;margin-bottom:16px}
+.dh-prog i{display:block;height:100%;width:20%;border-radius:99px;background:linear-gradient(90deg,#ffd166,#fff0c2);
+  transition:width .42s cubic-bezier(.4,0,.2,1)}
+.dh-step{display:none;animation:dhIn .36s cubic-bezier(.3,0,.2,1)}
+.dh-step.on{display:block}
+@keyframes dhIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.dh-q{color:#fff;font-size:17px;font-weight:700;margin:0 0 12px}
+.dh-opts{display:grid;gap:9px}
+.dh-opt{display:flex;align-items:center;gap:11px;width:100%;text-align:left;cursor:pointer;
+  padding:14px 15px;border-radius:15px;font-size:15.5px;font-weight:600;color:#fff;
+  background:rgba(255,255,255,.12);border:1.5px solid rgba(255,255,255,.26);
+  transition:transform .16s,background .2s,border-color .2s}
+.dh-opt:active{transform:scale(.975)}
+.dh-opt:hover{background:rgba(255,255,255,.2)}
+.dh-opt.sel{background:#fff;color:var(--dh-dark);border-color:#fff;box-shadow:0 6px 18px rgba(0,0,0,.18)}
+.dh-opt em{font-style:normal;font-size:20px;line-height:1;flex:none}
+.dh-f{display:grid;gap:10px}
+.dh-f input{width:100%;padding:15px 16px;border-radius:14px;font-size:16px;font-family:inherit;
+  border:1.5px solid rgba(255,255,255,.4);background:rgba(255,255,255,.95);color:var(--ink)}
+.dh-f input:focus{outline:none;border-color:#ffd166;box-shadow:0 0 0 4px rgba(255,209,102,.3)}
+.dh-go{width:100%;border:0;cursor:pointer;padding:17px;border-radius:14px;
+  font-size:17.5px;font-weight:800;color:#fff;font-family:inherit;
+  background:linear-gradient(135deg,#f0483f,#e53935);box-shadow:0 10px 26px rgba(229,57,53,.42);
+  transition:transform .16s}
+.dh-go:active{transform:scale(.98)}
+.dh-back{background:none;border:0;color:#cdeaf1;font-size:14.5px;font-weight:600;
+  cursor:pointer;padding:10px 2px;margin-top:6px;font-family:inherit}
+.dh-note{color:#cdeaf1;font-size:12.5px;margin:10px 0 0;line-height:1.5}
+.dh-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;min-height:4px}
+.dh-chip{background:rgba(255,255,255,.2);color:#fff;border:1px solid rgba(255,255,255,.3);
+  border-radius:99px;padding:4px 11px;font-size:12.5px;font-weight:600}
+.dh-done{text-align:center;color:#fff}
+.dh-done .tick{width:60px;height:60px;margin:4px auto 12px;border-radius:50%;
+  background:rgba(255,255,255,.95);color:#0a9b4e;font-size:33px;line-height:60px;font-weight:800}
+.dh-done h3{margin:0 0 8px;font-size:21px}
+.dh-done p{color:#dff3f8;margin:0 0 16px;font-size:15px;line-height:1.6}
+.dh-zalo{display:block;text-decoration:none;text-align:center;padding:16px;border-radius:14px;
+  background:linear-gradient(135deg,#1e9bff,#0068ff);color:#fff;font-weight:800;font-size:17px;
+  box-shadow:0 10px 26px rgba(0,104,255,.4)}
+
+.hero-tel{display:inline-block;margin-top:12px;color:#ffe9a8!important;font-size:15px;
+  font-weight:600;text-decoration:underline;text-underline-offset:3px}
+
+/* --- Mot nut noi duy nhat --- */
+.zalo{display:none!important}
+.call{left:16px;right:auto;bottom:18px;transition:opacity .25s,transform .25s;display:flex;align-items:center;gap:8px;
+  padding:14px 19px;border-radius:999px;font-size:16px;font-weight:800;
+  background:linear-gradient(135deg,#f0483f,#e53935);box-shadow:0 10px 28px rgba(229,57,53,.45)}
+
+.call.an{opacity:0;transform:translateY(18px) scale(.9);pointer-events:none}
+
+/* --- Neo khong bi thanh tren che --- */
+section[id],div[id]{scroll-margin-top:72px}
+
+@media(min-width:760px){
+  .dh-bar{padding:11px 20px}
+  .dh-name b{font-size:17px}.dh-name span{font-size:12px}
+  nav{justify-content:center;overflow-x:visible}
+  #timnguoi{padding:34px 20px 42px}
+  .dh-glass{padding:28px 30px 30px}
+  .dh-glass h2{font-size:27px}
+  .dh-opts{grid-template-columns:1fr 1fr}
+}
+</style>
 </head>
 
 <body>
 
 <header>
-<p class="brand">TRUNG TÂM GIÚP VIỆC DIÊN HỒNG</p>
-<p>
-Giúp việc Hà Nội uy tín - nhanh chóng<br>
-<a href="tel:0343958091">📞 Gọi ngay: 0343 958 091</a>
-</p>
+<div class="dh-bar">
+<img class="dh-logo" src="/img/logo.png" alt="Logo Trung tâm giúp việc Diên Hồng" width="34" height="34">
+<span class="dh-name"><b>DIÊN HỒNG</b><span>Giúp việc Hà Nội · 24 năm</span></span>
+<a class="dh-call" href="tel:0343958091">📞 0343 958 091</a>
+</div>
 </header>
 
 <nav>
+<a href="#timnguoi">⚡ Tìm người</a>
 <a href="#gioithieu">Giới thiệu</a>
 <a href="#dichvu">Dịch vụ</a>
 <a href="#banggia">Bảng giá</a>
@@ -290,11 +393,52 @@ Giúp việc Hà Nội uy tín - nhanh chóng<br>
 🔥 Cần giúp việc gấp? Có người sau 2h!
 </p>
 
-<a href="tel:0343958091" class="hero-btn">
-📞 GỌI NGAY 0343 958 091
-</a>
+<a href="#timnguoi" class="hero-btn">⚡ TÌM NGƯỜI NGAY – 30 GIÂY</a>
+<a href="tel:0343958091" class="hero-tel">hoặc gọi 0343 958 091</a>
 </div>
 </section>
+<section id="timnguoi">
+<div class="dh-glass">
+<h2>Tìm người giúp việc trong 30 giây</h2>
+<p class="dh-sub">Trả lời 5 câu, trung tâm gọi lại ngay. Có người nhanh trong ngày.</p>
+<div class="dh-prog"><i id="dhProg"></i></div>
+<div class="dh-chips" id="dhChips"></div>
+
+<form id="dhForm" action="https://formsubmit.co/dienhong1812@gmail.com" method="POST" target="dhSink">
+<input type="hidden" name="_captcha" value="false">
+<input type="hidden" name="_subject" value="Khách tìm người giúp việc – Diên Hồng">
+<input type="hidden" name="_template" value="table">
+<input type="hidden" name="Loại việc" id="f_viec">
+<input type="hidden" name="Hình thức" id="f_hinhthuc">
+<input type="hidden" name="Độ tuổi mong muốn" id="f_dotuoi">
+<input type="hidden" name="Mức lương" id="f_luong">
+
+<div class="dh-step on" data-s="1"><p class="dh-q">Bạn cần tìm người làm việc gì?</p><div class="dh-opts"><button type="button" class="dh-opt" data-k="viec" data-v="Giúp việc nhà"><em>🏠</em><span>Giúp việc nhà</span></button><button type="button" class="dh-opt" data-k="viec" data-v="Chăm trẻ, chăm bé"><em>👶</em><span>Chăm trẻ, chăm bé</span></button><button type="button" class="dh-opt" data-k="viec" data-v="Chăm người già"><em>👵</em><span>Chăm người già</span></button><button type="button" class="dh-opt" data-k="viec" data-v="Chăm người ở bệnh viện"><em>🏥</em><span>Chăm người ở bệnh viện</span></button><button type="button" class="dh-opt" data-k="viec" data-v="Chăm người ăn xông"><em>🥣</em><span>Chăm người ăn xông</span></button><button type="button" class="dh-opt" data-k="viec" data-v="Tạp vụ văn phòng"><em>🏢</em><span>Tạp vụ văn phòng</span></button></div></div><div class="dh-step" data-s="2"><p class="dh-q">Bạn muốn thuê theo hình thức nào?</p><div class="dh-opts"><button type="button" class="dh-opt" data-k="hinhthuc" data-v="Theo giờ"><em>⏰</em><span>Theo giờ</span></button><button type="button" class="dh-opt" data-k="hinhthuc" data-v="Ăn ở lại"><em>🌙</em><span>Ăn ở lại</span></button><button type="button" class="dh-opt" data-k="hinhthuc" data-v="Theo ngày, tối về"><em>🌞</em><span>Theo ngày, tối về</span></button><button type="button" class="dh-opt" data-k="hinhthuc" data-v="Chưa rõ, cần tư vấn"><em>💬</em><span>Chưa rõ, cần tư vấn</span></button></div><button type="button" class="dh-back" data-back>← Quay lại</button></div><div class="dh-step" data-s="3"><p class="dh-q">Độ tuổi người làm bạn mong muốn?</p><div class="dh-opts"><button type="button" class="dh-opt" data-k="dotuoi" data-v="Dưới 35 tuổi"><span>Dưới 35 tuổi</span></button><button type="button" class="dh-opt" data-k="dotuoi" data-v="Từ 35 đến 45"><span>Từ 35 đến 45</span></button><button type="button" class="dh-opt" data-k="dotuoi" data-v="Từ 45 đến 55"><span>Từ 45 đến 55</span></button><button type="button" class="dh-opt" data-k="dotuoi" data-v="Trên 55 tuổi"><span>Trên 55 tuổi</span></button><button type="button" class="dh-opt" data-k="dotuoi" data-v="Không quan trọng"><span>Không quan trọng</span></button></div><button type="button" class="dh-back" data-back>← Quay lại</button></div><div class="dh-step" data-s="4"><p class="dh-q">Mức lương bạn trả được?</p><div class="dh-opts"><button type="button" class="dh-opt" data-k="luong" data-v="50 – 70 nghìn/giờ"><span>50 – 70 nghìn/giờ</span></button><button type="button" class="dh-opt" data-k="luong" data-v="Dưới 8 triệu/tháng"><span>Dưới 8 triệu/tháng</span></button><button type="button" class="dh-opt" data-k="luong" data-v="8 – 10 triệu/tháng"><span>8 – 10 triệu/tháng</span></button><button type="button" class="dh-opt" data-k="luong" data-v="10 – 15 triệu/tháng"><span>10 – 15 triệu/tháng</span></button><button type="button" class="dh-opt" data-k="luong" data-v="Trên 15 triệu/tháng"><span>Trên 15 triệu/tháng</span></button><button type="button" class="dh-opt" data-k="luong" data-v="Cần trung tâm tư vấn"><span>Cần trung tâm tư vấn</span></button></div><button type="button" class="dh-back" data-back>← Quay lại</button></div>
+
+<div class="dh-step" data-s="5">
+<p class="dh-q">Trung tâm gọi lại cho bạn theo số nào?</p>
+<div class="dh-f">
+<input type="text" name="Tên khách" id="f_ten" placeholder="Tên của bạn" autocomplete="name" required>
+<input type="tel" name="Số điện thoại" id="f_sdt" placeholder="Số điện thoại / Zalo" autocomplete="tel"
+       inputmode="numeric" pattern="[0-9 .+]{9,15}" required>
+<button type="submit" class="dh-go">Gửi yêu cầu &amp; mở Zalo</button>
+</div>
+<button type="button" class="dh-back" data-back>← Quay lại</button>
+<p class="dh-note">Trung tâm chỉ dùng số này để liên hệ về yêu cầu của bạn.</p>
+</div>
+</form>
+
+<div class="dh-step dh-done" data-s="6">
+<div class="tick">✓</div>
+<h3>Đã nhận yêu cầu của bạn</h3>
+<p id="dhDoneMsg">Trung tâm sẽ gọi lại trong ít phút. Nội dung yêu cầu đã được chép sẵn — mở Zalo rồi dán vào là xong.</p>
+<a class="dh-zalo" id="dhZalo" href="https://zalo.me/84343958091" target="_blank" rel="noopener">💬 Mở Zalo và dán yêu cầu</a>
+<p class="dh-note">Hoặc gọi thẳng <a href="tel:0343958091" style="color:#ffd166;font-weight:700">0343 958 091</a></p>
+</div>
+</div>
+<iframe name="dhSink" title="gui yeu cau" style="display:none" aria-hidden="true"></iframe>
+</section>
+
 
 <div class="container">
 
@@ -488,10 +632,7 @@ loading="lazy">
 © 2026 Trung tâm giúp việc Diên Hồng; Điện thoại: 0343 958 091 · <a href="blog.html" style="color:#ffeb3b">Kinh nghiệm hay</a> · <a href="tuyen-dung/tuyen-nguoi-giup-viec.html" style="color:#ffeb3b">Tuyển dụng</a> · <a href="chinh-sach/bao-hanh-doi-nguoi.html" style="color:#ffeb3b">Chính sách đổi người</a>
 </footer>
 
-<a href="tel:0343958091" class="call">📞</a>
-<a href="https://zalo.me/84343958091" class="zalo">💬</a>
-
-
+<a href="#timnguoi" class="call" aria-label="Tìm người giúp việc">⚡ <span>Tìm người</span></a>
 <!-- Thống kê Diên Hồng: lượt xem, nguồn (Google/Facebook/Zalo), bấm gọi, bấm Zalo, gửi form -->
 <script>
 (function(){
@@ -510,5 +651,73 @@ document.addEventListener('submit',function(){send('form');},true);
 })();
 </script>
 <script src="/chat.js" defer></script>
+
+<script>
+(function(){
+  var F=document.getElementById('dhForm'); if(!F) return;
+  var box=F.closest('.dh-glass'), steps=box.querySelectorAll('.dh-step'),
+      prog=document.getElementById('dhProg'), chips=document.getElementById('dhChips'),
+      ans={}, cur=1, TOTAL=5;
+  var LABEL={viec:'Việc',hinhthuc:'Hình thức',dotuoi:'Độ tuổi',luong:'Lương'};
+
+  function show(n){
+    cur=n;
+    steps.forEach(function(s){ s.classList.toggle('on', +s.dataset.s===n); });
+    prog.style.width=Math.min(n,TOTAL)/TOTAL*100+'%';
+    var t=box.querySelector('.dh-step.on');
+    if(t&&n>1){ var y=box.getBoundingClientRect().top+window.scrollY-72;
+      if(window.scrollY>y+40||window.scrollY<y-240) window.scrollTo({top:y,behavior:'smooth'}); }
+  }
+  function paint(){
+    chips.innerHTML=Object.keys(ans).map(function(k){
+      return '<span class="dh-chip">'+LABEL[k]+': '+ans[k]+'</span>'; }).join('');
+  }
+  box.addEventListener('click',function(e){
+    var o=e.target.closest('.dh-opt');
+    if(o){ ans[o.dataset.k]=o.dataset.v;
+      var f=document.getElementById('f_'+o.dataset.k); if(f) f.value=o.dataset.v;
+      o.parentNode.querySelectorAll('.dh-opt').forEach(function(x){x.classList.remove('sel');});
+      o.classList.add('sel'); paint(); setTimeout(function(){ show(cur+1); },170); return; }
+    if(e.target.closest('[data-back]')){ show(Math.max(1,cur-1)); }
+  });
+
+  function tomtat(){
+    var d=new Date(), p=function(x){return (x<10?'0':'')+x;};
+    return 'Chào trung tâm Diên Hồng, tôi cần tìm người giúp việc.\n'
+      +'• Việc: '+(ans.viec||'chưa chọn')+'\n'
+      +'• Hình thức: '+(ans.hinhthuc||'chưa chọn')+'\n'
+      +'• Độ tuổi mong muốn: '+(ans.dotuoi||'chưa chọn')+'\n'
+      +'• Mức lương: '+(ans.luong||'chưa chọn')+'\n'
+      +'• Tên: '+(document.getElementById('f_ten').value||'')+'\n'
+      +'• SĐT: '+(document.getElementById('f_sdt').value||'')+'\n'
+      +'(Gửi từ giupviecdienhong.vn lúc '+p(d.getHours())+':'+p(d.getMinutes())+' ngày '
+      +p(d.getDate())+'/'+p(d.getMonth()+1)+')';
+  }
+  function chep(t){
+    try{ if(navigator.clipboard&&window.isSecureContext) return navigator.clipboard.writeText(t); }catch(e){}
+    try{ var a=document.createElement('textarea'); a.value=t;
+      a.style.cssText='position:fixed;opacity:0'; document.body.appendChild(a);
+      a.select(); document.execCommand('copy'); document.body.removeChild(a);
+    }catch(e){}
+    return Promise.resolve();
+  }
+  F.addEventListener('submit',function(){
+    var t=tomtat();
+    chep(t).catch(function(){});
+    try{ sessionStorage.setItem('dh_tomtat',t); }catch(e){}
+    show(6);
+    var z=document.getElementById('dhZalo');
+    z.addEventListener('click',function(){ chep(t).catch(function(){}); });
+  });
+
+  // nut noi tu an khi form da hien ra man hinh
+  var nut=document.querySelector('.call'), sec=document.getElementById('timnguoi');
+  if(nut&&sec&&'IntersectionObserver' in window){
+    new IntersectionObserver(function(es){
+      nut.classList.toggle('an', es[0].isIntersecting);
+    },{threshold:.18}).observe(sec);
+  }
+})();
+</script>
 </body>
 </html>
