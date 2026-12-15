@@ -64,3 +64,4 @@ User-agent: Bytespider
 Allow: /
 
 Sitemap: https://giupviecdienhong.vn/sitemap.xml
+Sitemap: https://giupviecdienhong.vn/sitemap-bo-sung.xml

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Sitemap phu: cac trang khong nam trong sitemap.xml tu sinh hang ngay.
+     Khai bao trong robots.txt. Google doc gop ca hai sitemap. -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://giupviecdienhong.vn/dich-vu/tap-vu-van-phong.html</loc><lastmod>2026-12-13</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://giupviecdienhong.vn/dich-vu/giup-viec-cho-nguoi-nuoc-ngoai.html</loc><lastmod>2026-12-13</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://giupviecdienhong.vn/dich-vu/cung-cap-lao-dong-pho-thong.html</loc><lastmod>2026-12-13</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+</urlset>
