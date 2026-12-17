@@ -1,0 +1,14 @@
+/* Giao dien chung cho cac trang con - toi uu cho dien thoai.
+   1) Menu gon lai 1 hang truot ngang thay vi 3 hang dinh suot trang.
+   2) Tach 3 nut noi ra khoi nhau: Zalo goc trai, goi + chat goc phai. */
+@media (max-width:760px) {
+  nav { text-align: left; overflow-x: auto; white-space: nowrap; padding: 9px 10px;
+        -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+  nav::-webkit-scrollbar { display: none; }
+  nav a { margin: 0 10px; font-size: 15px; }
+  h1 { font-size: 26px !important; line-height: 1.25 !important; }
+}
+.zalo { left: 16px !important; right: auto !important; bottom: 18px !important; }
+.call { bottom: 94px !important; }
+/* Neo trong trang khong bi menu dinh che mat tieu de */
+[id] { scroll-margin-top: 64px; }
