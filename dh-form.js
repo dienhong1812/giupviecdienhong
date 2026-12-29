@@ -5,7 +5,8 @@
 (function () {
   if (window.__dhForm) return; window.__dhForm = 1;
   var TEL = '0343958091', ZALO = 'https://zalo.me/84343958091';
-  var MAIL = 'https://formsubmit.co/dienhong1812@gmail.com';
+  var MAIL = 'https://formsubmit.co/16329337320254ccc4f7b48966178c46';
+  var LEAD_URL = 'https://script.google.com/macros/s/AKfycbz-I4N56aKuo2OijaFBNRG7wqqWe-9qKgPy0ecBopMy1ZOYEfmu2Nhh1CVAE5mDNzLj/exec';
   var S = [
     { k: 'Loại việc', q: 'Bạn cần tìm người làm việc gì?', o: ['🏠 Giúp việc nhà', '👶 Chăm trẻ, chăm bé', '👵 Chăm người già', '🏥 Chăm người ở bệnh viện', '🥣 Chăm người ăn xông', '🏢 Tạp vụ văn phòng'] },
     { k: 'Hình thức', q: 'Bạn muốn thuê theo hình thức nào?', o: ['⏰ Theo giờ', '🏡 Ăn ở lại', '🌙 Theo ngày, tối về', '❓ Chưa rõ, cần tư vấn'] },
@@ -98,6 +99,17 @@
       if (bk) bk.onclick = function () { i--; delete ans[order[i].k]; step(); };
       f.onsubmit = function () {
         var ten = f.querySelector('[name="Tên"]').value, sdt = f.querySelector('[name="Số điện thoại"]').value;
+        try {
+          if (String(sdt).replace(/[^0-9]/g, '').length >= 8) {
+            var lsrc = 'direct'; try { lsrc = sessionStorage.getItem('dh_src') || 'direct'; } catch (e2) { }
+            var lb = JSON.stringify({ commandType: 'LEAD', page: location.pathname, src: lsrc,
+              dev: /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent) ? 'mobile' : 'desktop',
+              f: { ten: ten, sdt: sdt, viec: ans['Loại việc'] || '', hinhthuc: ans['Hình thức'] || '',
+                   dotuoi: ans['Độ tuổi mong muốn'] || '', luong: ans['Mức lương'] || '' } });
+            if (!(navigator.sendBeacon && navigator.sendBeacon(LEAD_URL, new Blob([lb], { type: 'text/plain' }))))
+              fetch(LEAD_URL, { method: 'POST', mode: 'no-cors', keepalive: true, headers: { 'Content-Type': 'text/plain' }, body: lb });
+          }
+        } catch (e) { }
         setTimeout(function () { done(ten, sdt); }, 400);
       };
     }
