@@ -46,6 +46,7 @@
     if (D) ve(); return tai();
   }
   function tai() {
+    tai.l = Date.now();
     return goi({ commandType: 'APP_VIEC' }).then(function (r) {
       if (r.ok) { var cu = D; D = r; luu('dhViec', r); loi = ''; if (cu && r.jobs.some(function (j) { return j.san && !cu.jobs.some(function (k) { return k.id === j.id; }); })) { bao('AI vừa tìm thấy khách mới'); if (navigator.vibrate) try { navigator.vibrate(200); } catch (e) {} } ve(); return; }
       if (r.cho) { D = null; choDuyet(); return; }
@@ -170,6 +171,6 @@
   window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); cai = e; if (D) ve(); });
   window.addEventListener('appinstalled', function () { cai = null; boCai = Date.now(); luu('dhBoCai', boCai); bao('Đã cài. Mở app Diên Hồng ngoài màn hình chính.'); if (D) ve(); });
   if ('serviceWorker' in navigator) { navigator.serviceWorker.register('sw.js').catch(function () {}); navigator.serviceWorker.addEventListener('message', function (e) { if (e.data && e.data.mo) { tab = e.data.mo; tay = true; if (D) ve(); } }); }
-  setInterval(function () { if (!document.hidden && the && !ban) tai(); }, 20000);
+  setInterval(function () { if (!document.hidden && the && !ban && (!D || Date.now() - (tai.l || 0) > 40000)) tai(); }, 12000);
   Promise.resolve(vao()).then(function () { if (the && D && 'Notification' in window && Notification.permission === 'granted' && 'PushManager' in window) dangKy(); });
 })();
