@@ -47,7 +47,7 @@
 
   var CSS = ':root{--bg-glass:rgba(6,30,36,.96);--border-gold:rgba(64,190,207,.38);--gold:#2fc1d3;--gold-warm:#a8ecf3}'
     + '.float-win{background:#08262d}.win-header{background:#0b343d;border-bottom-color:rgba(64,190,207,.25)}.btn-gold,.brand-icon{background:#0d93a8;color:#fff}.today-num{color:#04181c}'
-    + '.dashboard-dock{background:rgba(6,30,36,.95)}.dock-item:hover,.dock-item.active{background:rgba(47,193,211,.2)}#dock-today{background:rgba(255,255,255,.06)!important;color:#f8fafc!important}'
+    + '.dashboard-dock{scrollbar-width:none;background:rgba(6,30,36,.95)}.dock-item:hover,.dock-item.active{background:rgba(47,193,211,.2)}#dock-today{background:rgba(255,255,255,.06)!important;color:#f8fafc!important}'
     + '#dhDock{background:#0d93a8;color:#fff}#dhDock b{background:#ffb84d;color:#3a2200;border-radius:9px;padding:0 7px;margin-left:4px}'
     + '#dh{position:fixed;z-index:30;left:14px;top:64px;bottom:84px;width:min(480px,calc(100vw - 28px));background:#08262d;border:1px solid rgba(64,190,207,.3);border-radius:14px;box-shadow:0 18px 50px rgba(0,20,25,.5);display:none;flex-direction:column;overflow:hidden;color:#eaf6f8;font:15px/1.5 "Be Vietnam Pro",sans-serif;user-select:text}'
     + '#dh.mo{display:flex}#dh *{box-sizing:border-box}#dh .dau{display:flex;align-items:center;gap:4px;padding:8px 8px 0 12px;background:#0b343d}'
@@ -74,7 +74,7 @@
     h += cho.length ? cho.map(function (l) { return '<div class="o gap"><div class="ten">' + esc(l.ten || 'Khách chưa để tên') + '</div><div class="mo2">' + gio(l.at) + ', từ ' + esc(l.src || 'web') + '</div><p>' + esc([l.viec, l.hinhthuc, l.dotuoi, l.luong, l.nhucau].filter(Boolean).join(' · ')) + '</p><div class="hang"><a class="n ch" href="tel:' + so(l.sdt) + '">Gọi ' + esc(l.sdt) + '</a><a class="n" target="_blank" rel="noopener" href="https://zalo.me/' + so(l.sdt) + '">Zalo</a><button class="n" data-a="goi" data-v="' + esc(l.id) + '">Đã gọi</button></div><div class="hang"><select data-a="giao" data-v="' + esc(l.id) + '" aria-label="Giao cho">' + opt(l.assignedTo) + '</select></div></div>'; }).join('') : '<p class="mo2">Chưa có khách nào đang chờ. Ai điền form trên web sẽ hiện ở đây.</p>';
     h += '<div class="hang"><span class="mo2">Khách mới tự giao cho</span><select data-a="mac" aria-label="Người phụ trách mặc định">' + opt(S.def) + '</select></div>';
     var bai = (d.bai || []).filter(function (b) { return b.tt === 'cho' && Date.now() - b.at < 4 * 86400000; });
-    if (bai.length) h += '<h3>Bài Facebook chờ đăng</h3>' + '<p class="mo2">Lịch Metricool sẽ tự lấy bài đăng lên Trang. Anh đăng tay trước thì bấm Đã đăng để khỏi trùng.</p>' + bai.map(function (b) { return '<div class="o"><div class="chu">' + esc(b.chu) + '</div><div class="hang"><button class="n ch" data-a="chep" data-v="' + esc(b.id) + '">Chép bài</button><button class="n" data-a="dadang" data-v="' + esc(b.id) + '">Đã đăng</button></div></div>'; }).join('');
+    if (bai.length) h += '<h3>Bài Facebook chờ đăng</h3>' + '<p class="mo2">Sáng thứ 3 và thứ 6, Claude soát lại câu chữ rồi xếp lịch lên Trang qua Metricool. Anh đăng tay trước thì bấm Đã đăng để khỏi trùng.</p>' + bai.map(function (b) { return '<div class="o"><div class="chu">' + esc(b.chu) + '</div><div class="hang"><button class="n ch" data-a="chep" data-v="' + esc(b.id) + '">Chép bài</button><button class="n" data-a="dadang" data-v="' + esc(b.id) + '">Đã đăng</button><button class="n" data-a="bobai" data-v="' + esc(b.id) + '">Bỏ bài</button></div></div>'; }).join('');
     var ton = 0; try { ton = sales.posts.filter(function (p) { return p.status === 'approved'; }).length; } catch (e) {}
     if (ton) h += '<h3>Tin nhóm chưa đăng</h3><p>Còn ' + ton + ' tin đã duyệt chờ nhân viên đăng.</p><button class="n" data-a="tin">Mở việc đăng tin</button>';
     var cl = (d.chienLuoc || [])[0];
@@ -122,6 +122,7 @@
     if (a === 'giao') { b.blur(); goi({ commandType: 'LEAD_SET', id: v, assignedTo: b.value }).then(lai); }
     if (a === 'mac') { b.blur(); goi({ commandType: 'LEAD_SET', defaultStaff: b.value }).then(lai); }
     if (a === 'chep') { var x = S.d.bai.filter(function (y) { return y.id === v; })[0]; chep(x.chu + '\n' + x.link); b.textContent = 'Đã chép'; }
+    if (a === 'bobai') goi({ commandType: 'DOI_SET', boBai: v }).then(lai);
     if (a === 'dadang') goi({ commandType: 'DOI_SET', baiDaDang: v }).then(lai);
     if (a === 'tin') { mo(false); openToday(); }
     if (a === 'auto') goi({ commandType: 'DOI_SET', auto: !S.d.auto }).then(lai);
@@ -143,7 +144,7 @@
     e.addEventListener('keydown', function (x) { if (x.key === 'Enter' && x.target.id === 'dhMa') e.querySelector('[data-a=vao]').click(); });
     var k = document.createElement('button'); k.className = 'dock-item'; k.id = 'dhDock'; k.textContent = 'Điều hành'; k.onclick = function () { mo(!S.mo); };
     var dk = document.getElementById('mainDock'); dk.insertBefore(k, dk.firstChild);
-    var td = document.getElementById('dock-today'); if (td) td.textContent = 'Đăng tin';
+    var td = document.getElementById('dock-today'); if (td) td.textContent = 'Quy trình đăng';
     var an = function () { ['win-today', 'win-chat'].forEach(function (i) { var w = document.getElementById(i); if (w) w.classList.add('hidden'); }); var c = document.getElementById('dock-chat'); if (c) c.classList.remove('active'); }; an(); setTimeout(an, 600);
     mo(true); doiThe().then(tai);
     setInterval(function () { if (!document.hidden && key() && !S.ban) doiThe().then(taiKhach).then(ve); }, 45000);
