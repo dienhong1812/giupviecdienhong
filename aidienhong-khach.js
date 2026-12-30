@@ -15,7 +15,7 @@
 
   /* ===== Man dang cho nhan vien (?nv): tren mo nhom, duoi co san chu, chep roi dan ===== */
   if (NV) {
-    var kh = [], cu = null, cuS = null, tab = '', cho = {}, sua = {}, dangLam = false, tim = null;
+    var kh = [], cu = null, cuS = null, tab = '', cho = {}, sua = {}, dangLam = false, tim = null, tay = 0;
     if (nv.key === 'vp' && !(typeof cfg !== 'undefined' && cfg.accessKey)) nv = { name: '', key: '' };
     var VP = !nv.key && typeof cfg !== 'undefined' && cfg.accessKey;
     if (VP) { nv.key = 'vp'; nv.name = 'Văn phòng'; }
@@ -68,7 +68,7 @@
       r.style.cssText = '';
       var a = document.activeElement; if (a && a.id === 'nxChu' && !dangLam) return;
       var s = viecS().length, d = viecD().length, q = document.querySelector('#nx .k');
-      if (!tab) { if (nvBusy && !s && !d) { r.innerHTML = '<div id="nx"><div class="het">Đang tải việc...</div></div>'; return; } tab = s ? 'tl' : 'dang'; }
+      if (!tay && tab !== 'goi') { if (nvBusy && !s && !d) { r.innerHTML = '<div id="nx"><div class="het">Đang tải việc...</div></div>'; return; } tab = s ? 'tl' : 'dang'; }
       var nut = function (k, t, n) { return '<button data-n="tab" data-v="' + k + '" class="' + (tab === k ? 'on' : '') + '">' + t + (n ? ' <b>' + n + '</b>' : '') + '</button>'; };
       var h = '<div id="nx"><div class="t">' + nut('tl', 'Trả lời khách', s) + nut('dang', 'Đăng nhóm', d) + (kh.length || tab === 'goi' ? nut('goi', 'Gọi khách', kh.length) : '') + '</div>';
       if (nvLastErr) h += '<div class="tb">' + esc(nvLastErr) + '</div>';
@@ -99,7 +99,7 @@
     document.addEventListener('click', function (e) {
       var b = e.target.closest && e.target.closest('[data-n]'); if (!b) return;
       var n = b.getAttribute('data-n'), v = b.getAttribute('data-v'), j = ds()[0]; b.focus();
-      if (n === 'tab') { tab = v; tim = null; nvRender(); return; }
+      tay = 1; if (n === 'tab') { tab = v; tim = null; nvRender(); return; }
       if (n === 'dagoi') { b.disabled = true; nvCall({ commandType: 'STAFF_LEAD_DONE', id: v }).then(taiNv).catch(function (x) { nvToast(x.message, true); taiNv(); }); return; }
       if (!j) return;
       if (n === 'mo') {
