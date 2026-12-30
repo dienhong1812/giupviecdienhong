@@ -38,7 +38,7 @@
       return goi({ commandType: 'APP_MOI', ma: MOI, may: tenMay() }).then(function (r) {
         if (r.mang) { khung('<h1>Mạng yếu</h1><p>Chưa kết nối được máy chủ.</p><button class="to" data-n="lam">Thử lại</button>'); return; }
         luu('dhMoiXong', MOI); if (!IOS || CAI) history.replaceState(null, '', './');
-        if (r.ok) { giuThe(r.the); D = null; bao('Chào ' + r.ten + (r.vai === 'ql' ? ', bạn là quản lý' : '')); return tai(); }
+        if (r.ok) { giuThe(r.the); D = null; A.innerHTML = '<div class="het"><div class="h">Chào ' + esc(r.ten) + '</div>Đang tải việc...</div>'; bao('Chào ' + r.ten + (r.vai === 'ql' ? ', bạn là quản lý' : '')); return tai(); }
         return the ? tai() : xinTen(r.error + ' Bạn xin vào bằng tên cũng được.');
       });
     }
@@ -116,10 +116,12 @@
   }
   function sauLenh(r, ok) { ban = ''; if (r.ok) { if (ok) bao(ok); return tai(); } bao(r.error, 1); if (r.la) return tai(); ve(); }
   function ghi(j, act, note, ok) {
-    ban = 1; ve();
+    /* sang bài tiếp ngay, máy chủ ghi sau; ghi hỏng thì trả việc lại */
+    var truoc = D.jobs; if (act !== 'release') D.jobs = D.jobs.filter(function (x) { return x.id !== j.id; });
+    luu('dhMo', null); lyDo = null; ban = 1; ve(); ban = ''; tai.l = Date.now();
     return goi({ commandType: 'STAFF_MARK', kind: j.kind, id: j.id, action: act, note: note || '' }).then(function (r) {
-      ban = ''; if (!r.ok) { if (/đã được làm|đã bị văn phòng/.test(r.error)) { luu('dhMo', null); bao(r.error, 1); return tai(); } bao(r.error, 1); ve(); return; }
-      luu('dhMo', null); lyDo = null; if (act === 'done' && j.kind === 'post') luu('dhLuc', gan().concat(Date.now()));
+      if (!r.ok) { D.jobs = truoc; if (/đã được làm|đã bị văn phòng/.test(r.error)) { luu('dhMo', null); bao(r.error, 1); return tai(); } bao(r.error, 1); ve(); return; }
+      if (act === 'done' && j.kind === 'post') luu('dhLuc', gan().concat(Date.now()));
       D.jobs = r.jobs; D.xong = r.done.filter(function (x) { return x.ok; }).length; luu('dhViec', D); bao(ok); ve();
     });
   }
