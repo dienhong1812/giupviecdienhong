@@ -67,6 +67,7 @@
 
   function tong(n, k) { var r = 0, d = (S.web || {}), ks = Object.keys(d).sort().slice(-n); ks.forEach(function (x) { r += d[x][k] || 0; }); return r; }
   function veNay() {
+    if (!S.thay || !S.web) return '<p class="mo2">' + (S.loi ? 'Chưa tải được dữ liệu, máy sẽ tự thử lại.' : 'Đang tải số liệu...') + '</p>';
     var cho = S.leads.filter(function (l) { return l.status !== 'done'; }), d = S.d || {}, h = '';
     h += '<div class="so"><div class="' + (cho.length ? 'gap' : '') + '"><b>' + cho.length + '</b>khách chờ gọi</div><div><b>' + tong(7, 'tel') + '</b>bấm gọi</div><div><b>' + tong(7, 'zalo') + '</b>bấm Zalo</div><div><b>' + tong(7, 'entry') + '</b>lượt vào web</div></div><p class="mo2">Ba số bên phải tính trong 7 ngày có dữ liệu gần nhất.</p>';
     h += '<h3>Khách cần gọi</h3>';
@@ -111,7 +112,7 @@
   function mo(v) { S.mo = v; document.getElementById('dh').classList.toggle('mo', v); document.getElementById('dhDock').classList.toggle('active', v); if (v) ve(); }
   function taiKhach() { return goi({ commandType: 'LEAD_LIST' }).then(function (r) { if (!r.ok) { S.loi = r.error || 'Lỗi tải khách'; if (/Sai hoặc thiếu/.test(S.loi)) { cfg.accessKey = ''; saveCfg(); } return; } S.loi = ''; S.leads = r.leads || []; S.staff = r.staff || []; S.def = r.defaultStaff || ''; var ids = S.leads.map(function (l) { return l.id; }); if (S.thay && ids.some(function (i) { return S.thay.indexOf(i) < 0; })) { chuong(); S.tab = 'nay'; mo(true); } S.thay = ids; }); }
   function taiDoi() { return goi({ commandType: 'DOI_GET' }).then(function (r) { if (r.ok && r.d) S.d = r.d; }); }
-  function tai() { if (!key()) { ve(); return; } Promise.all([taiKhach(), taiDoi(), goi({ commandType: 'WEB_STATS' }).then(function (r) { if (r.ok) S.web = r.days; })]).then(ve); }
+  function tai() { if (!key()) { ve(); return; } Promise.all([taiKhach(), taiDoi(), goi({ commandType: 'WEB_STATS' }).then(function (r) { if (r.ok) S.web = r.days || {}; })]).then(ve); }
   function doiThe() { var k = key(); if (!k || k.indexOf('the-') === 0) return Promise.resolve(); return goi({ commandType: 'DEVICE_LOGIN' }).then(function (r) { if (r.ok && r.token) { cfg.accessKey = r.token; saveCfg(); } else S.loi = r.error || ''; }); }
 
   function bam(e) {
@@ -147,7 +148,7 @@
     var td = document.getElementById('dock-today'); if (td) td.textContent = 'Quy trình đăng';
     var an = function () { ['win-today', 'win-chat'].forEach(function (i) { var w = document.getElementById(i); if (w) w.classList.add('hidden'); }); var c = document.getElementById('dock-chat'); if (c) c.classList.remove('active'); }; an(); setTimeout(an, 600);
     mo(true); doiThe().then(tai);
-    setInterval(function () { if (!document.hidden && key() && !S.ban) doiThe().then(taiKhach).then(ve); }, 45000);
+    setInterval(function () { if (!document.hidden && key() && !S.ban) doiThe().then(function () { if (!S.d || !S.web) return tai(); return taiKhach().then(ve); }); }, 45000);
     setInterval(function () { if (!document.hidden && !S.ban) tai(); }, 300000);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', dung); else dung();
