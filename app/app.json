@@ -1,0 +1,30 @@
+{
+ "name": "Diên Hồng – Việc của tôi",
+ "short_name": "Diên Hồng",
+ "description": "Việc hằng ngày của nhân viên Trung tâm giúp việc Diên Hồng",
+ "lang": "vi",
+ "id": "/app/",
+ "start_url": "/app/",
+ "scope": "/app/",
+ "display": "standalone",
+ "background_color": "#ffffff",
+ "theme_color": "#007b8f",
+ "icons": [
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-day.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}
