@@ -38,6 +38,8 @@
   }
 
   /* ===== Van phong ===== */
+  /* Va loi cu: doc du lieu truoc khi luu lai tu goi luu tiep, thanh vong lap 8 giay mot lan */
+  (function () { var g = window.refreshFieldBeforeSave, s = window.scheduleRemoteSave, dang = false; if (!g || !s) return; window.scheduleRemoteSave = function () { if (!dang) s(); }; window.refreshFieldBeforeSave = async function () { dang = true; try { await g(); } finally { dang = false; } }; })();
   function url() { return (typeof cfg !== 'undefined' && cfg.bridgeUrl) || U; }
   function key() { return (typeof cfg !== 'undefined' && cfg.accessKey) || ''; }
   function goi(b) { b.accessKey = key(); return post(url(), b); }
@@ -71,8 +73,8 @@
     var opt = function (s) { return '<option value="">Chưa giao ai</option>' + S.staff.map(function (x) { return '<option' + (x.name === s ? ' selected' : '') + '>' + esc(x.name) + '</option>'; }).join(''); };
     h += cho.length ? cho.map(function (l) { return '<div class="o gap"><div class="ten">' + esc(l.ten || 'Khách chưa để tên') + '</div><div class="mo2">' + gio(l.at) + ', từ ' + esc(l.src || 'web') + '</div><p>' + esc([l.viec, l.hinhthuc, l.dotuoi, l.luong, l.nhucau].filter(Boolean).join(' · ')) + '</p><div class="hang"><a class="n ch" href="tel:' + so(l.sdt) + '">Gọi ' + esc(l.sdt) + '</a><a class="n" target="_blank" rel="noopener" href="https://zalo.me/' + so(l.sdt) + '">Zalo</a><button class="n" data-a="goi" data-v="' + esc(l.id) + '">Đã gọi</button></div><div class="hang"><select data-a="giao" data-v="' + esc(l.id) + '" aria-label="Giao cho">' + opt(l.assignedTo) + '</select></div></div>'; }).join('') : '<p class="mo2">Chưa có khách nào đang chờ. Ai điền form trên web sẽ hiện ở đây.</p>';
     h += '<div class="hang"><span class="mo2">Khách mới tự giao cho</span><select data-a="mac" aria-label="Người phụ trách mặc định">' + opt(S.def) + '</select></div>';
-    var bai = (d.bai || []).filter(function (b) { return b.tt === 'cho'; });
-    if (bai.length) h += '<h3>Bài Facebook chờ đăng</h3>' + (d.noiFb ? '' : '<p class="mo2">Chưa nối kênh nên bài đang nằm ở đây.</p>') + bai.map(function (b) { return '<div class="o"><div class="chu">' + esc(b.chu) + '</div><div class="hang"><button class="n ch" data-a="chep" data-v="' + esc(b.id) + '">Chép bài</button><button class="n" data-a="dadang" data-v="' + esc(b.id) + '">Đã đăng</button></div></div>'; }).join('');
+    var bai = (d.bai || []).filter(function (b) { return b.tt === 'cho' && Date.now() - b.at < 4 * 86400000; });
+    if (bai.length) h += '<h3>Bài Facebook chờ đăng</h3>' + '<p class="mo2">Lịch Metricool sẽ tự lấy bài đăng lên Trang. Anh đăng tay trước thì bấm Đã đăng để khỏi trùng.</p>' + bai.map(function (b) { return '<div class="o"><div class="chu">' + esc(b.chu) + '</div><div class="hang"><button class="n ch" data-a="chep" data-v="' + esc(b.id) + '">Chép bài</button><button class="n" data-a="dadang" data-v="' + esc(b.id) + '">Đã đăng</button></div></div>'; }).join('');
     var ton = 0; try { ton = sales.posts.filter(function (p) { return p.status === 'approved'; }).length; } catch (e) {}
     if (ton) h += '<h3>Tin nhóm chưa đăng</h3><p>Còn ' + ton + ' tin đã duyệt chờ nhân viên đăng.</p><button class="n" data-a="tin">Mở việc đăng tin</button>';
     var cl = (d.chienLuoc || [])[0];
