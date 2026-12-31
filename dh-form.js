@@ -9,9 +9,9 @@
   var LEAD_URL = 'https://script.google.com/macros/s/AKfycbz-I4N56aKuo2OijaFBNRG7wqqWe-9qKgPy0ecBopMy1ZOYEfmu2Nhh1CVAE5mDNzLj/exec';
   var S = [
     { k: 'Loại việc', q: 'Bạn cần tìm người làm việc gì?', o: ['🏠 Giúp việc nhà', '👶 Chăm trẻ, chăm bé', '👵 Chăm người già', '🏥 Chăm người ở bệnh viện', '🥣 Chăm người ăn xông', '🏢 Tạp vụ văn phòng'] },
-    { k: 'Hình thức', q: 'Bạn muốn thuê theo hình thức nào?', o: ['⏰ Theo giờ', '🏡 Ăn ở lại', '🌙 Theo ngày, tối về', '❓ Chưa rõ, cần tư vấn'] },
+    { k: 'Hình thức', q: 'Bạn muốn thuê theo hình thức nào?', o: ['🏡 Ăn ở lại', '🌙 Theo ngày, tối về', '⏰ Theo giờ', '❓ Chưa rõ, cần tư vấn'] },
     { k: 'Độ tuổi mong muốn', q: 'Độ tuổi người làm bạn mong muốn?', o: ['Dưới 35', 'Từ 35 đến 45', 'Từ 45 đến 55', 'Trên 55', 'Không quan trọng'] },
-    { k: 'Mức lương', q: 'Mức lương bạn trả được?', o: ['50 – 70k/giờ', 'Dưới 8 triệu/tháng', '8 – 10 triệu/tháng', '10 – 15 triệu/tháng', 'Trên 15 triệu/tháng', 'Cần tư vấn'] }
+    { k: 'Mức lương', q: 'Mức lương bạn trả được?', o: ['Dưới 8 triệu/tháng', '8 – 10 triệu/tháng', '10 – 15 triệu/tháng', 'Trên 15 triệu/tháng', '500k/ngày (chăm nằm viện)', '50 – 70k/giờ', 'Cần tư vấn'] }
   ];
   var CSS = '.dhf{background:#fff;border:1px solid #d9e9ec;border-radius:16px;padding:20px;margin:26px 0;box-shadow:0 3px 14px rgba(0,0,0,.07)}'
     + '.dhf-h{color:#00606f;font-size:21px;font-weight:700;margin:0 0 4px}'
