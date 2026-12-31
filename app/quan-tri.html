@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Bảng điều hành Diên Hồng</title>
+<link rel="icon" href="icon-192.png">
+<!-- Giao diện: Tabler 1.4 (github.com/tabler/tabler, giấy phép MIT). Biểu tượng: Tabler Icons (MIT). -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/core@1.4.0/dist/css/tabler.min.css" integrity="sha384-kz+I4+mczbNiZfLAJMxOlJaZmnbRYhARHNkR2k6tal4gz7OL33/0puDD3SvkiNX9" crossorigin="anonymous">
+<script>try{document.documentElement.setAttribute('data-bs-theme',localStorage.getItem('dhToi')==='1'?'dark':'light')}catch(e){}</script>
+<style>
+:root{--tblr-primary:#007b8f;--tblr-primary-rgb:0,123,143;--tblr-font-sans-serif:"Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--cot:#007b8f;--mo:#d6e8eb}
+[data-bs-theme=dark]{--tblr-primary:#35b2c5;--tblr-primary-rgb:53,178,197;--cot:#35b2c5;--mo:#27414a}
+[data-bs-theme=dark] .btn-primary{--tblr-btn-color:#06262c;--tblr-btn-hover-color:#06262c}
+body{font-size:15px}.icon{width:20px;height:20px;stroke:currentColor;stroke-width:1.75;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.navbar-brand img{width:34px;height:34px;border-radius:8px}.nav-link{min-height:44px;cursor:pointer}.nav-link .badge{margin-left:auto}
+.so{font-size:30px;font-weight:700;line-height:1.1;letter-spacing:-.02em}.card-title{font-size:16px}
+.bd{display:flex;align-items:flex-end;gap:2px;height:150px;border-bottom:1px solid var(--tblr-border-color)}.bd i{flex:1;height:100%;display:flex;align-items:flex-end;justify-content:center;position:relative;outline-offset:-2px}.bd i::before{content:"";width:100%;max-width:22px;height:var(--h);background:var(--cot);border-radius:4px 4px 0 0;min-height:var(--m,0)}.bd i:hover::before,.bd i:focus::before{filter:brightness(1.18)}
+.tr{display:flex;justify-content:space-between;font-size:13px;color:var(--tblr-secondary);margin-top:6px}
+.ng{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;margin-bottom:12px}.ng b{font-weight:600;font-variant-numeric:tabular-nums}.ng span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ng u{grid-column:1/-1;height:8px;background:var(--mo);border-radius:4px;display:block}.ng u::before{content:"";display:block;height:100%;width:var(--w);background:var(--cot);border-radius:4px}
+#chi{position:fixed;z-index:2000;background:#0f2b31;color:#fff;border-radius:6px;padding:6px 10px;font-size:13px;pointer-events:none;opacity:0;white-space:nowrap}
+.viec a{color:inherit;text-decoration:none}.viec .so{font-size:26px}.viec .card.co{border-color:#d98a1d}
+td{vertical-align:middle}.trong{padding:28px 16px;text-align:center;color:var(--tblr-secondary)}.goi{white-space:nowrap}.cd{max-width:52ch;overflow-wrap:anywhere}
+#bao{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:2100;background:#0f2b31;color:#fff;border-radius:8px;padding:12px 18px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s}#bao.on{opacity:1}#bao.loi{background:#8f1d1d}
+@media(max-width:991px){.navbar-collapse{display:none}.navbar-collapse.show{display:block}.page-title{font-size:20px}.btn,.form-select,.form-control{min-height:44px}}
+@media(max-width:640px){.bang thead{display:none}.bang tr{display:block;padding:10px 0;border-bottom:1px solid var(--tblr-border-color)}.bang td{display:block;border:0;padding:3px 16px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="page">
+<aside class="navbar navbar-vertical navbar-expand-lg"><div class="container-fluid">
+<button class="navbar-toggler" type="button" id="mm" aria-label="Mở menu" aria-expanded="false"><span class="navbar-toggler-icon"></span></button>
+<div class="navbar-brand"><img src="icon-192.png" alt=""><span class="ms-2">Diên Hồng</span></div>
+<div class="navbar-collapse" id="menu"><ul class="navbar-nav pt-lg-3" id="nav"></ul></div>
+</div></aside>
+<div class="page-wrapper">
+<div class="page-header d-print-none"><div class="container-xl"><div class="row g-2 align-items-center">
+<div class="col"><h1 class="page-title" id="td">Bảng điều hành</h1><div class="text-secondary" id="luc">Đang tải số liệu...</div></div>
+<div class="col-auto d-flex gap-2"><div class="btn-group" role="group" aria-label="Khoảng thời gian" id="kt"><button class="btn" data-n="kt" data-v="7">7 ngày</button><button class="btn" data-n="kt" data-v="30">30 ngày</button></div>
+<button class="btn btn-icon" data-n="tai" aria-label="Tải lại" id="nt"></button><button class="btn btn-icon" data-n="toi" aria-label="Đổi nền sáng tối" id="nm"></button></div>
+</div></div></div>
+<div class="page-body"><div class="container-xl" id="than"><div class="trong">Đang tải...</div></div></div>
+</div></div>
+<div id="chi" role="tooltip"></div><div id="bao" role="status"></div>
+<script src="quan-tri.js"></script>
+</body></html>
