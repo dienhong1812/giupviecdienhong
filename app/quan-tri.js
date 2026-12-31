@@ -73,7 +73,8 @@
     return '<div class="col-6 col-lg-3"><div class="card h-100"><div class="card-body"><div class="text-secondary">' + t + '</div><div class="so my-1">' + n(a) + '</div><div class="small ' + (coTruoc && c > 0 ? 'text-green' : coTruoc && c < 0 ? 'text-red' : 'text-secondary') + '">' + s + '</div></div></div></div>';
   }
   var NGUON = { direct: 'Gõ thẳng hoặc không rõ', google: 'Google', facebook: 'Facebook', zalo: 'Zalo', tiktok: 'TikTok', youtube: 'YouTube', test: 'Bản thử' };
-  function tenTrang(p) { return p === '/' ? 'Trang chủ' : p.replace(/^\/(dich-vu|bai-viet|khu-vuc|tuyen-dung|chinh-sach)\//, '').replace(/\.html?$/, '').replace(/^\//, '').replace(/-/g, ' '); }
+  var TRANG = { '/': 'Trang chủ', '/blog.html': 'Danh sách bài viết', '/blog': 'Danh sách bài viết', '/tuyen-dung/tuyen-nguoi-giup-viec.html': 'Tuyển dụng', '/chinh-sach/bao-hanh-doi-nguoi.html': 'Chính sách đổi người', '/dich-vu/giup-viec-theo-gio.html': 'Giúp việc theo giờ', '/dich-vu/giup-viec-o-lai.html': 'Giúp việc ở lại', '/dich-vu/cham-soc-nguoi-gia.html': 'Chăm người già', '/dich-vu/cham-tre-cham-be.html': 'Chăm trẻ', '/dich-vu/cham-nguoi-benh-vien.html': 'Chăm người ở bệnh viện', '/dich-vu/cham-nguoi-an-xong.html': 'Chăm người ăn xông', '/dich-vu/giup-viec-tet.html': 'Giúp việc Tết', '/khu-vuc/giup-viec-cau-giay.html': 'Khu vực Cầu Giấy', '/khu-vuc/giup-viec-tay-ho.html': 'Khu vực Tây Hồ', '/khu-vuc/giup-viec-thanh-xuan.html': 'Khu vực Thanh Xuân', '/khu-vuc/giup-viec-bac-tu-liem.html': 'Khu vực Bắc Từ Liêm', '/khu-vuc/giup-viec-nam-tu-liem.html': 'Khu vực Nam Từ Liêm', '/khu-vuc/giup-viec-phuc-dien-xuan-phuong.html': 'Khu vực Phúc Diễn, Xuân Phương' };
+  function tenTrang(p) { return TRANG[p] || (/^\/bai-viet\//.test(p) ? 'Bài: ' : '') + p.replace(/^\/(dich-vu|bai-viet|khu-vuc|tuyen-dung|chinh-sach)\//, '').replace(/\.html?$/, '').replace(/^\//, '').replace(/-/g, ' '); }
 
   /* ---------- từng mục ---------- */
   function veTq() {
@@ -124,8 +125,8 @@
   var TT = { cho: ['Chờ làm', 'bg-secondary-lt'], xong: ['Đã làm', 'bg-green-lt'], bo: ['Đã bỏ', 'bg-secondary-lt'], loi: ['Lỗi', 'bg-red-lt'], hoan_tac: ['Đã trả lại', 'bg-secondary-lt'] };
   function veAi() {
     if (!S.o) return cho('o');
-    var o = S.o, A = ds(N), c = o.chienLuoc[0], LOAI = { sua_trang: 'Sửa trang', chu_de_blog: 'Viết blog', bai_fb: 'Bài Facebook' };
-    return '<div class="row row-cards">' + the_('Đội AI tự làm', '<div class="card-body"><label class="form-check form-switch"><input class="form-check-input" type="checkbox" data-n="auto"' + (o.auto ? ' checked' : '') + '><span class="form-check-label">' + (o.auto ? 'Đang tự chạy theo lịch' : 'Đang tạm dừng') + '</span></label><p class="text-secondary mb-0">6h đọc đối thủ, 7h thứ hai và thứ năm lên kế hoạch, 9h làm việc, 20h đo kết quả.</p></div>', 'col-lg-5')
+    var o = S.o, A = ds(N), c = o.chienLuoc[0], LOAI = { sua_trang: 'Sửa trang', chu_de: 'Viết blog', bai_kenh: 'Bài Facebook' };
+    return '<div class="row row-cards">' + the_('Đội AI tự làm', '<div class="card-body"><label class="form-check form-switch"><input class="form-check-input" type="checkbox" data-n="auto"' + (o.auto ? ' checked' : '') + '><span class="form-check-label">' + (o.auto ? 'Đang tự chạy theo lịch' : 'Đang tạm dừng') + '</span></label><p class="text-secondary mb-0">6h đọc đối thủ, 7h thứ hai và thứ năm lên kế hoạch, 9h làm việc, 20h đo kết quả.</p><a class="btn mt-3" href="https://aidienhong.netlify.app/" target="_blank" rel="noopener">Mở aidienhong 3D</a></div>', 'col-lg-5')
       + the_('Khách AI tìm thấy trên nhóm', cho('n', function () { return cot(A, function (d) { return sanNgay(d).khach || 0; }, 'khách'); }), 'col-lg-7')
       + (c ? the_('Nhận định mới nhất', '<div class="card-body"><p class="cd mb-0">' + esc(c.nhanDinh) + '</p></div>', 'col-12', gio(c.at)) : '')
       + the_('Việc AI nhận', bang(['Việc', 'Mục tiêu', 'Trạng thái'], o.viec.slice(0, 15).map(function (v) { var t = TT[v.tt] || [v.tt, 'bg-secondary-lt']; return td([esc(LOAI[v.loai] || v.loai), '<div class="cd">' + esc(v.mucTieu) + '</div>', '<span class="badge ' + t[1] + '">' + esc(t[0]) + '</span>']); }), 'AI chưa nhận việc nào.'), 'col-lg-7')
