@@ -1,4 +1,4 @@
-const KHO = 'dh-app-4', MAY = 'https://script.google.com/macros/s/AKfycbz-I4N56aKuo2OijaFBNRG7wqqWe-9qKgPy0ecBopMy1ZOYEfmu2Nhh1CVAE5mDNzLj/exec';
+const KHO = 'dh-app-5', MAY = 'https://script.google.com/macros/s/AKfycbz-I4N56aKuo2OijaFBNRG7wqqWe-9qKgPy0ecBopMy1ZOYEfmu2Nhh1CVAE5mDNzLj/exec';
 self.addEventListener('install', (e) => { self.skipWaiting(); e.waitUntil(caches.open(KHO).then((c) => c.addAll(['./', 'app.js', 'icon-192.png']))); });
 self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch', (e) => {
