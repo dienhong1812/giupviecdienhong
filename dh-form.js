@@ -8,7 +8,7 @@
   var MAIL = 'https://formsubmit.co/16329337320254ccc4f7b48966178c46';
   var LEAD_URL = 'https://script.google.com/macros/s/AKfycbz-I4N56aKuo2OijaFBNRG7wqqWe-9qKgPy0ecBopMy1ZOYEfmu2Nhh1CVAE5mDNzLj/exec';
   var S = [
-    { k: 'Loại việc', q: 'Bạn cần tìm người làm việc gì?', o: ['🏠 Giúp việc nhà', '👶 Chăm trẻ, chăm bé', '👵 Chăm người già', '🏥 Chăm người ở bệnh viện', '🥣 Chăm người ăn xông', '🏢 Tạp vụ văn phòng'] },
+    { k: 'Loại việc', q: 'Bạn cần tìm người làm việc gì?', o: ['🏠 Giúp việc nhà', '🧹 Giúp việc theo giờ', '👶 Chăm trẻ, chăm bé', '👵 Chăm người già', '🏥 Chăm người ở bệnh viện', '🥣 Chăm người ăn xông', '🏢 Tạp vụ văn phòng'] },
     { k: 'Hình thức', q: 'Bạn muốn thuê theo hình thức nào?', o: ['🏡 Ăn ở lại', '🌙 Theo ngày, tối về', '⏰ Theo giờ', '❓ Chưa rõ, cần tư vấn'] },
     { k: 'Độ tuổi mong muốn', q: 'Độ tuổi người làm bạn mong muốn?', o: ['Dưới 35', 'Từ 35 đến 45', 'Từ 45 đến 55', 'Trên 55', 'Không quan trọng'] },
     { k: 'Mức lương', q: 'Mức lương bạn trả được?', o: ['Dưới 8 triệu/tháng', '8 – 10 triệu/tháng', '10 – 15 triệu/tháng', 'Trên 15 triệu/tháng', '500k/ngày (chăm nằm viện)', '50 – 70k/giờ', 'Cần tư vấn'] }
