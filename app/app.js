@@ -8,7 +8,7 @@
   var q = new URLSearchParams(location.search), MOI = q.get('moi') || '';
   var doc = function (k, m) { try { var v = localStorage.getItem(k); return v === null ? m : JSON.parse(v); } catch (e) { return m; } };
   var luu = function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
-  var the = doc('dhThe', ''), D = doc('dhViec', null), tab = location.hash.slice(1), tay = !!tab, sua = {}, sau = {}, lyDo = null, ban = '', cai = null, loi = '', moiLink = null, mat = false, boCai = doc('dhBoCai', 0);
+  var ADMIN = q.has('admin'), the = doc('dhThe', ''), D = doc('dhViec', null), tab = ADMIN ? 'ql' : location.hash.slice(1), tay = !!tab, maVp = false, sua = {}, sau = {}, lyDo = null, ban = '', cai = null, loi = '', moiLink = null, mat = false, boCai = doc('dhBoCai', 0);
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function so(s) { return String(s || '').replace(/[^0-9+]/g, ''); }
   function gio(t) { var d = new Date(t), p = function (n) { return (n < 10 ? '0' : '') + n; }, h = p(d.getHours()) + ':' + p(d.getMinutes()); return d.toDateString() === new Date().toDateString() ? h + ' hôm nay' : h + ' ngày ' + d.getDate() + '/' + (d.getMonth() + 1); }
@@ -29,10 +29,14 @@
   function xinTen(x) {
     khung('<h1>Bạn tên gì?</h1><p>Chỉ hỏi một lần. Quản lý duyệt xong, lần sau mở app là vào thẳng.</p>' + (x ? '<p style="color:#8f1d1d"><b>' + esc(x) + '</b></p>' : '') + '<input id="ten" autocomplete="name" maxlength="40" aria-label="Tên của bạn" placeholder="Ví dụ: Thu Trang"><button class="to" data-n="xin">Xin vào</button>');
   }
-  function choDuyet() { khung('<h1>Đang chờ quản lý duyệt</h1><p>Quản lý bấm duyệt là app tự vào, bạn không cần làm gì thêm.</p><button class="nho" data-n="lam">Kiểm tra lại</button>'); }
+  /* vào từ menu Admin trên web: xin quyền quản lý, so số trên hai máy rồi mới duyệt */
+  function vaoAdmin(x) {
+    khung('<h1>Đăng nhập quản lý</h1>' + (maVp ? '<p>Dùng khi mất điện thoại quản lý. Nhập sai nhiều lần sẽ bị khoá.</p>' : '<p>Nhập tên, rồi bấm duyệt trên điện thoại đang có quyền quản lý. Máy này được nhớ, lần sau vào thẳng.</p>') + (x ? '<p style="color:#8f1d1d"><b>' + esc(x) + '</b></p>' : '') + '<input id="ten" autocomplete="name" maxlength="40" aria-label="Tên của bạn" placeholder="Tên của bạn">' + (maVp ? '<input id="mavp" type="password" inputmode="numeric" autocomplete="off" aria-label="Mã văn phòng" placeholder="Mã văn phòng"><button class="to" data-n="vaoma">Đăng nhập</button><button class="nho" data-n="doicach">Duyệt bằng điện thoại</button>' : '<button class="to" data-n="xin">Đăng nhập</button><button class="nho" data-n="doicach">Mất điện thoại quản lý</button>'));
+  }
+  function choDuyet() { var s = doc('dhSo', ''); if (s) return khung('<h1>Duyệt trên điện thoại</h1><p>Mở app Diên Hồng trên điện thoại quản lý, vào mục Quản lý. Thấy đúng số này thì bấm cho vào:</p><p style="font-size:56px;font-weight:700;line-height:1;margin:18px 0">' + esc(s) + '</p><p class="d">Trang này tự vào sau khi được duyệt.</p><button class="nho" data-n="lam">Kiểm tra lại</button><button class="nho" data-n="huyxin">Làm lại</button>'); khung('<h1>Đang chờ quản lý duyệt</h1><p>Quản lý bấm duyệt là app tự vào, bạn không cần làm gì thêm.</p><button class="nho" data-n="lam">Kiểm tra lại</button>'); }
   function vao() {
     if (TRONG && (!the || MOI)) return moNgoai();
-    if (IOS && !CAI && !the && !mat) return caiIos();
+    if (IOS && !CAI && !the && !mat && !ADMIN) return caiIos();
     if (MOI && doc('dhMoiXong', '') !== MOI) {
       A.innerHTML = '<div class="het">Đang nhận diện bạn...</div>';
       return goi({ commandType: 'APP_MOI', ma: MOI, may: tenMay() }).then(function (r) {
@@ -42,10 +46,11 @@
         return the ? tai() : xinTen(r.error + ' Bạn xin vào bằng tên cũng được.');
       });
     }
-    if (!the) return xinTen(loi);
+    if (!the) return ADMIN ? vaoAdmin(loi) : xinTen(loi);
     if (D) ve(); return tai();
   }
   function tai() {
+    if (!the) return Promise.resolve();
     tai.l = Date.now();
     return goi({ commandType: 'APP_VIEC' }).then(function (r) {
       if (r.ok) { var cu = D; D = r; luu('dhViec', r); loi = ''; if (cu && r.jobs.some(function (j) { return j.san && !cu.jobs.some(function (k) { return k.id === j.id; }); })) { bao('AI vừa tìm thấy khách mới'); if (navigator.vibrate) try { navigator.vibrate(200); } catch (e) {} } ve(); return; }
@@ -97,11 +102,12 @@
   }
   function veQl() {
     var Q = D.ql, h = '<div class="g"><div class="m">';
-    if (Q.cho.length) h += '<h2>Xin vào app</h2>' + Q.cho.map(function (x) { return '<div class="o gap"><b>' + esc(x.ten) + '</b><div class="d">' + esc(x.may) + ', lúc ' + gio(x.at) + (x.trung ? '. Trùng tên người đang có: duyệt nếu đúng là máy mới của họ.' : '') + '</div><div class="r"><button class="ch" data-n="duyet" data-v="' + esc(x.id) + '" data-w="nv">Nhận làm nhân viên</button></div><div class="r"><button data-n="duyet" data-v="' + esc(x.id) + '" data-w="ql">Quản lý</button><button data-n="duyet" data-v="' + esc(x.id) + '" data-w="khong">Từ chối</button></div></div>'; }).join('');
+    if (Q.cho.length) h += '<h2>Xin vào app</h2>' + Q.cho.map(function (x) { var sq = (x.may.match(/^QL(\d\d) /) || [])[1]; if (sq) return '<div class="o gap"><b>' + esc(x.ten) + '</b> xin quyền quản lý<div class="d">' + esc(x.may.slice(5)) + ', lúc ' + gio(x.at) + '</div><div style="font-size:40px;font-weight:700;line-height:1.2">' + sq + '</div><div class="d">Chỉ cho vào khi số này giống số đang hiện trên máy của bạn. Quản lý xem được số điện thoại khách.</div><div class="r"><button class="ch" data-n="duyet" data-v="' + esc(x.id) + '" data-w="ql">Đúng số, cho vào</button><button data-n="duyet" data-v="' + esc(x.id) + '" data-w="khong">Từ chối</button></div></div>'; return '<div class="o gap"><b>' + esc(x.ten) + '</b><div class="d">' + esc(x.may) + ', lúc ' + gio(x.at) + (x.trung ? '. Trùng tên người đang có: duyệt nếu đúng là máy mới của họ.' : '') + '</div><div class="r"><button class="ch" data-n="duyet" data-v="' + esc(x.id) + '" data-w="nv">Nhận làm nhân viên</button></div><div class="r"><button data-n="duyet" data-v="' + esc(x.id) + '" data-w="ql">Quản lý</button><button data-n="duyet" data-v="' + esc(x.id) + '" data-w="khong">Từ chối</button></div></div>'; }).join('');
     h += '<h2>Hôm nay</h2><div class="so"><div><b>' + D.xong + '</b>đã đăng</div><div><b>' + Q.goiHomNay + '</b>đã gọi</div><div><b>' + Q.san.doc + '</b>bài AI đọc</div><div><b>' + Q.san.khach + '</b>khách AI thấy</div></div>';
     if (Q.khach.length) h += '<h2>Khách từ web, giao cho ai</h2>' + Q.khach.map(function (l) { return '<div class="o"><b>' + esc(l.ten || 'Khách') + '</b> ' + esc(l.sdt) + '<div class="d">' + nd(l) + '</div><div class="r"><select data-n="giao" data-v="' + esc(l.id) + '" aria-label="Giao cho"><option value="">Chưa giao</option>' + Q.ng.map(function (x) { return '<option' + (x.ten === l.assignedTo ? ' selected' : '') + '>' + esc(x.ten) + '</option>'; }).join('') + '</select></div></div>'; }).join('');
     h += '<h2>Mời người mới</h2><div class="o">' + (moiLink ? '<b>Link của ' + esc(moiLink.ten) + '</b><div class="d">Dùng được một lần, trong 3 ngày. Người nhận bấm vào là app biết ngay họ là ai.</div><div class="r"><button class="ch" data-n="guilink">Gửi qua Zalo</button><button data-n="cheplinkmoi">Chép link</button></div><button class="nho" data-n="moikhac">Mời người khác</button>' : '<label for="tenmoi">Tên người được mời</label><input id="tenmoi" maxlength="40" style="margin:8px 0 0"><div class="r"><button class="ch" data-n="taomoi" data-w="nv">Tạo link nhân viên</button><button data-n="taomoi" data-w="ql">Tạo link quản lý</button></div>') + '</div>';
     h += '<h2>Người trong nhóm</h2>' + Q.ng.map(function (x) { return '<div class="o"><b>' + esc(x.ten) + '</b> ' + (x.toi ? '(bạn)' : '') + '<div class="d">' + (x.vai === 'ql' ? 'Quản lý' : 'Nhân viên') + ', hôm nay đăng ' + x.xong + (x.bao ? '' : ', chưa bật thông báo') + '</div>' + (x.toi ? '' : '<button class="nho" data-n="doivai" data-v="' + esc(x.id) + '" data-w="' + (x.vai === 'ql' ? 'nv' : 'ql') + '">' + (x.vai === 'ql' ? 'Chuyển thành nhân viên' : 'Chuyển thành quản lý') + '</button><button class="nho do" data-n="xoa" data-v="' + esc(x.id) + '">' + (mat === x.id ? 'Bấm lần nữa để gỡ' : 'Gỡ khỏi app') + '</button>') + '</div>'; }).join('');
+    h += '<a class="nho" style="display:inline-flex;align-items:center" href="https://aidienhong.netlify.app/" target="_blank" rel="noopener">Mở trang điều hành và Đội AI</a><br><button class="nho do" data-n="thoat">' + (mat === 'thoat' ? 'Bấm lần nữa để đăng xuất' : 'Đăng xuất máy này') + '</button>';
     return h + '</div></div>';
   }
 
@@ -144,13 +150,21 @@
     if (n === 'lam') { b.disabled = true; return vao(); }
     if (n === 'cheplink') { chep(location.href); return bao('Đã chép link'); }
     if (n === 'khoicai') { mat = 'saf'; return vao(); }
-    if (n === 'xin') { var t = document.getElementById('ten').value.trim(); if (t.length < 2) { document.getElementById('ten').focus(); return bao('Bạn nhập tên giúp mình', 1); } b.disabled = true; return goi({ commandType: 'APP_XIN', ten: t, may: tenMay() }).then(function (r) { if (r.ok) { giuThe(r.the); loi = ''; choDuyet(); } else { b.disabled = false; bao(r.error, 1); } }); }
+    if (n === 'xin') { var t = document.getElementById('ten').value.trim(); if (t.length < 2) { document.getElementById('ten').focus(); return bao('Bạn nhập tên giúp mình', 1); } b.disabled = true; var sx = ADMIN ? String(10 + Math.floor(Math.random() * 90)) : ''; luu('dhSo', sx); return goi({ commandType: 'APP_XIN', ten: t, may: (sx ? 'QL' + sx + ' ' : '') + tenMay() }).then(function (r) { if (r.ok) { giuThe(r.the); loi = ''; choDuyet(); } else { b.disabled = false; bao(r.error, 1); } }); }
+    if (n === 'doicach') { maVp = !maVp; return vaoAdmin(); }
+    if (n === 'huyxin') { the = ''; luu('dhThe', ''); luu('dhSo', ''); loi = ''; return vao(); }
+    if (n === 'vaoma') {
+      var tq = document.getElementById('ten').value.trim(), mq = document.getElementById('mavp').value.trim(); if (tq.length < 2 || !mq) return bao('Nhập đủ tên và mã', 1);
+      b.disabled = true;
+      return goi({ commandType: 'APP_TAO_MOI', accessKey: mq, ten: tq, vai: 'ql' }).then(function (r) { if (!r.ok) return r; return goi({ commandType: 'APP_MOI', ma: r.link.split('?moi=')[1], may: tenMay() }); }).then(function (r) { if (r.ok) { luu('dhSo', ''); giuThe(r.the); D = null; return tai(); } b.disabled = false; bao(/Sai hoặc thiếu/.test(r.error) ? 'Mã chưa đúng' : r.error, 1); });
+    }
     if (n === 'cai') { if (cai) { cai.prompt(); cai.userChoice.then(function (c) { cai = null; if (c.outcome !== 'accepted') { boCai = Date.now(); luu('dhBoCai', boCai); } ve(); }); } else { boCai = Date.now(); luu('dhBoCai', boCai); ve(); bao('Bấm nút ⋮ của Chrome, chọn Thêm vào màn hình chính'); } return; }
     if (n === 'bat') return batBao();
     if (n === 'tab') { tab = v; tay = true; lyDo = null; mat = false; A.querySelector('.g').scrollTop = 0; return ve(); }
     if (n === 'dagoi') { b.disabled = true; return goi(D.toi.vai === 'ql' ? { commandType: 'LEAD_SET', id: v, status: 'done', assignedTo: ((D.goi.filter(function (l) { return l.id === v; })[0] || {}).assignedTo) || D.toi.ten } : { commandType: 'STAFF_LEAD_DONE', id: v }).then(function (r) { return sauLenh(r, 'Đã ghi nhận'); }); }
     if (n === 'duyet') { b.disabled = true; return goi({ commandType: 'APP_DUYET', id: v, vai: w }).then(function (r) { return sauLenh(r, w === 'khong' ? 'Đã từ chối' : 'Đã duyệt'); }); }
     if (n === 'doivai') { b.disabled = true; return goi({ commandType: 'APP_SUA', id: v, vai: w }).then(function (r) { return sauLenh(r, 'Đã đổi quyền'); }); }
+    if (n === 'thoat') { if (mat !== 'thoat') { mat = 'thoat'; return ve(); } mat = false; the = ''; D = null; ['dhThe', 'dhViec', 'dhSo', 'dhMo'].forEach(function (k) { luu(k, k === 'dhThe' || k === 'dhSo' ? '' : null); }); if (window.caches) caches.delete('dh-the'); loi = ''; return vao(); }
     if (n === 'xoa') { if (mat !== v) { mat = v; return ve(); } mat = false; b.disabled = true; return goi({ commandType: 'APP_SUA', id: v, vai: 'xoa' }).then(function (r) { return sauLenh(r, 'Đã gỡ'); }); }
     if (n === 'taomoi') { var m = document.getElementById('tenmoi').value.trim(); if (m.length < 2) { document.getElementById('tenmoi').focus(); return bao('Nhập tên người được mời', 1); } b.disabled = true; return goi({ commandType: 'APP_TAO_MOI', ten: m, vai: w }).then(function (r) { if (r.ok) moiLink = r; else bao(r.error, 1); ve(); }); }
     if (n === 'guilink') { var s = 'Chào ' + moiLink.ten + ', đây là app làm việc của Trung tâm Diên Hồng. Bấm link để cài, app tự nhận ra bạn: ' + moiLink.link; if (navigator.share) navigator.share({ text: s }).catch(function () {}); else { chep(s); bao('Đã chép lời mời, dán vào Zalo'); } return; }
@@ -168,7 +182,7 @@
   });
   document.addEventListener('change', function (e) { if (e.target.dataset.n === 'giao') { var x = e.target; x.blur(); goi({ commandType: 'LEAD_SET', id: x.dataset.v, assignedTo: x.value }).then(function (r) { sauLenh(r, x.value ? 'Đã giao cho ' + x.value : 'Đã bỏ giao'); }); } });
   document.addEventListener('input', function (e) { if (e.target.id === 'chu') { var j = dang(); if (j) sua[j.id] = e.target.value; } });
-  document.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target.id === 'ten') document.querySelector('[data-n=xin]').click(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Enter' && /^(ten|mavp)$/.test(e.target.id)) document.querySelector('[data-n=xin],[data-n=vaoma]').click(); });
   document.addEventListener('visibilitychange', function () { if (!document.hidden && the) tai(); });
   window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); cai = e; if (D) ve(); });
   window.addEventListener('appinstalled', function () { cai = null; boCai = Date.now(); luu('dhBoCai', boCai); bao('Đã cài. Mở app Diên Hồng ngoài màn hình chính.'); if (D) ve(); });
