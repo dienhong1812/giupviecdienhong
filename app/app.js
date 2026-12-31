@@ -8,7 +8,7 @@
   var q = new URLSearchParams(location.search), MOI = q.get('moi') || '';
   var doc = function (k, m) { try { var v = localStorage.getItem(k); return v === null ? m : JSON.parse(v); } catch (e) { return m; } };
   var luu = function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
-  var ADMIN = q.has('admin'), the = doc('dhThe', ''), D = doc('dhViec', null), tab = ADMIN ? 'ql' : location.hash.slice(1), tay = !!tab, maVp = false, sua = {}, sau = {}, lyDo = null, ban = '', cai = null, loi = '', moiLink = null, mat = false, boCai = doc('dhBoCai', 0);
+  var ADMIN = q.has('admin'), the = doc('dhThe', ''), D = doc('dhViec', null), tab = ADMIN ? 'ql' : location.hash.slice(1).split('=')[0], uu = location.hash.split('=')[1] || '', tay = !!tab, maVp = false, sua = {}, sau = {}, lyDo = null, ban = '', cai = null, loi = '', moiLink = null, mat = false, boCai = doc('dhBoCai', 0);
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function so(s) { return String(s || '').replace(/[^0-9+]/g, ''); }
   function gio(t) { var d = new Date(t), p = function (n) { return (n < 10 ? '0' : '') + n; }, h = p(d.getHours()) + ':' + p(d.getMinutes()); return d.toDateString() === new Date().toDateString() ? h + ' hôm nay' : h + ' ngày ' + d.getDate() + '/' + (d.getMonth() + 1); }
@@ -65,6 +65,7 @@
   function viec(k) {
     var x = an(), a = ((D && D.jobs) || []).filter(function (j) { return j.kind === k && (!j.claimedBy || j.claimedBy === D.toi.ten) && !x[j.id]; });
     a.sort(function (m, n) { return (sau[m.id] || 0) - (sau[n.id] || 0) || (k === 'comment' ? n.at - m.at : m.at - n.at); });
+    if (uu) a.sort(function (m, n) { return (n.id === uu) - (m.id === uu); });
     var d = doc('dhMo', null); if (d) a.sort(function (m, n) { return (n.id === d.id) - (m.id === d.id); });
     return a;
   }
@@ -105,7 +106,7 @@
     return (!tl && gan().length >= 6 ? '<div class="tb"><span>Bạn đã đăng ' + gan().length + ' nhóm trong 30 phút. Nghỉ một lát để Facebook không khoá tài khoản.</span></div>' : '')
       + '<div class="g"><div class="tr"><div class="d">' + (tl ? (j.nguoi ? 'Bình luận của ' + esc(j.nguoi) + ' trên ' + esc(j.platform) : 'Khách đang tìm người') + ', ' + gio(j.at) : 'Đăng vào nhóm') + '</div><div class="h">' + esc(j.title) + '</div>' + (tl ? '<div class="k">' + esc(j.trich || j.rules) + '</div>' : '') + '</div><div class="du"><div class="d"><span>' + (tl ? 'Câu trả lời, sửa được' : 'Bài soạn sẵn, sửa được') + '</span>' + (j.san ? '<button class="nho" data-n="viet">Viết câu khác</button>' : '') + '</div><textarea id="chu" aria-label="Nội dung để dán">' + esc(chu(j)) + '</textarea></div></div>'
       + '<div class="c">' + (mo ? '<button class="to xg" data-n="xong"' + (ban ? ' disabled' : '') + '>' + (ban ? 'Đang ghi...' : 'Đã đăng, sang bài tiếp') + '</button>' : '<button class="to" data-n="mo">' + (tl ? 'Chép và mở bài của khách' : 'Chép và mở nhóm') + '</button>')
-      + '<div class="p">' + (mo ? '<button class="nho" data-n="mo">Chép và mở lại</button>' : '<button class="nho" data-n="sau">Để sau</button>') + '<button class="nho" data-n="khong">Không đăng được</button></div></div>';
+      + '<div class="p">' + (mo ? '<button class="nho" data-n="mo">Chép và mở lại</button>' : '<button class="nho" data-n="sau">Để sau</button>') + '' + (tl && j.san && !j.bl ? '<button class="nho" data-n="trungtam">Là trung tâm, bỏ</button>' : '') + '<button class="nho" data-n="khong">' + (tl ? 'Lý do khác' : 'Không đăng được') + '</button></div></div>';
   }
   function nd(l) { return esc([l.viec, l.hinhthuc, l.dotuoi, l.luong, l.nhucau].filter(Boolean).join(', ')); }
   function veGoi() {
@@ -192,6 +193,7 @@
     if (n === 'mo') { chep(chu(j)); luu('dhMo', { id: j.id }); ve(); bao(j.nguoi ? 'Đã chép. Tìm bình luận của ' + j.nguoi + ', bấm Trả lời rồi dán.' : j.kind === 'comment' ? 'Đã chép. Nhấn giữ ô bình luận, chọn Dán.' : 'Đã chép. Bấm ô viết bài, nhấn giữ, chọn Dán.'); goi({ commandType: 'STAFF_MARK', kind: j.kind, id: j.id, action: 'claim' }).then(function (r) { if (!r.ok && !r.mang) { luu('dhMo', null); bao(r.error, 1); tai(); } }); return setTimeout(function () { moFb(j.url); }, 60); }
     if (n === 'xong') return ghi(j, 'done', '', 'Đã ghi nhận');
     if (n === 'sau') { sau[j.id] = Date.now(); return ve(); }
+    if (n === 'trungtam') return ghi(j, 'failed', 'Bài của môi giới, không phải khách', 'Đã lưu là trung tâm, lần sau không hiện nữa');
     if (n === 'khong') { lyDo = j.id; return ve(); }
     if (n === 'thoi') { lyDo = null; return ve(); }
     /* chỉ vướng ở tài khoản của riêng người này thì trả việc lại cho người khác */
@@ -204,7 +206,7 @@
   document.addEventListener('visibilitychange', function () { if (!document.hidden && the) tai(); });
   window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); cai = e; if (D) ve(); });
   window.addEventListener('appinstalled', function () { cai = null; boCai = Date.now(); luu('dhBoCai', boCai); bao('Đã cài. Mở app Diên Hồng ngoài màn hình chính.'); if (D) ve(); });
-  if ('serviceWorker' in navigator) { navigator.serviceWorker.register('sw.js').catch(function () {}); navigator.serviceWorker.addEventListener('message', function (e) { if (e.data && e.data.mo) { tab = e.data.mo; tay = true; if (D) ve(); } }); }
+  if ('serviceWorker' in navigator) { navigator.serviceWorker.register('sw.js').catch(function () {}); navigator.serviceWorker.addEventListener('message', function (e) { if (e.data && e.data.mo) { tab = e.data.mo; uu = e.data.id || uu; tay = true; if (D) ve(); } }); }
   setInterval(function () { if (!document.hidden && the && !ban && (!D || Date.now() - (tai.l || 0) > 40000)) tai(); }, 12000);
   Promise.resolve(vao()).then(function () { if (the && D && 'Notification' in window && Notification.permission === 'granted' && 'PushManager' in window) dangKy().then(function () { if (dkLoi) ve(); }); });
 })();
