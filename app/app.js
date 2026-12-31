@@ -71,9 +71,19 @@
   function dang() { return viec(tab === 'tl' ? 'comment' : 'post')[0]; }
   function chu(j) { return sua[j.id] === undefined ? j.content : sua[j.id]; }
   function gan() { return doc('dhLuc', []).filter(function (t) { return Date.now() - t < 1800000; }); }
+  /* tình trạng thông báo của riêng máy này: ok, chua, chan, loi, cai (iPhone chưa đưa app ra màn hình), khong */
+  var dkLoi = '';
+  function ttBao() {
+    if (!('Notification' in window) || !('PushManager' in window) || !('serviceWorker' in navigator)) return IOS && !CAI ? 'cai' : 'khong';
+    return Notification.permission === 'denied' ? 'chan' : Notification.permission === 'default' ? 'chua' : dkLoi ? 'loi' : 'ok';
+  }
   function nhac() {
-    if (!CAI && !IOS && Date.now() - boCai > 86400000) return '<div class="tb"><span>Cài app ra màn hình chính để mở nhanh.</span><button data-n="cai">Cài</button></div>';
-    if ('Notification' in window && 'PushManager' in window && Notification.permission === 'default') return '<div class="tb"><span>Bật thông báo để biết ngay khi có khách.</span><button data-n="bat">Bật</button></div>';
+    var t = ttBao(), o = function (c, n, k) { return '<div class="tb"><span>' + c + '</span>' + (n ? '<button data-n="' + n + '">' + k + '</button>' : '') + '</div>'; };
+    if (t === 'chua') return o('<b>Máy này chưa bật thông báo.</b> Có khách app sẽ không báo cho bạn.', 'bat', 'Bật ngay');
+    if (t === 'cai') return o('<b>iPhone chưa báo được.</b> Phải đưa app ra màn hình chính trước.', 'cachios', 'Cách làm');
+    if (t === 'chan') return o('<b>Thông báo đang bị chặn.</b> ' + (IOS ? 'Mở Cài đặt của iPhone, vào Thông báo, chọn Diên Hồng, bật Cho phép thông báo.' : AND ? 'Mở Cài đặt điện thoại, vào Ứng dụng, chọn Diên Hồng hoặc Chrome, vào Thông báo rồi bật lên.' : 'Bấm biểu tượng bên trái địa chỉ trang, bật Thông báo.'));
+    if (t === 'loi') return o('<b>Chưa nhận được thông báo.</b> ' + esc(dkLoi), 'bat', 'Thử lại');
+    if (!CAI && !IOS && Date.now() - boCai > 86400000) return o('Cài app ra màn hình chính để mở nhanh.', 'cai', 'Cài');
     return '';
   }
   function ve() {
@@ -89,7 +99,7 @@
   }
   function veViec() {
     var j = dang(), tl = tab === 'tl', d = doc('dhMo', null);
-    if (!j) return '<div class="g"><div class="het"><div class="h">Hết việc rồi, ' + esc(D.toi.ten) + '</div>' + (tl ? 'Khi AI tìm thấy khách cần người, app sẽ báo.' : 'Có bài mới sẽ hiện ở đây.') + '<p class="d">Cả nhóm đã xong ' + D.xong + ' việc hôm nay.</p></div></div>';
+    if (!j) return '<div class="g"><div class="het"><div class="h">Hết việc rồi, ' + esc(D.toi.ten) + '</div>' + (tl ? 'Khi AI tìm thấy khách cần người, app sẽ báo.' : 'Có bài mới sẽ hiện ở đây.') + (ttBao() === 'ok' ? '<p><button class="nho" data-n="thu">Gửi thử một thông báo</button></p>' : '') + '<p class="d">Cả nhóm đã xong ' + D.xong + ' việc hôm nay.</p></div></div>';
     if (lyDo === j.id) return '<div class="g"><div class="m ly"><div class="h">Vì sao không đăng được?</div>' + (tl ? ['Khách đã tìm được người', 'Bài của môi giới, không phải khách', 'Bài đã bị xoá', 'Tôi không bình luận được'] : ['Tôi chưa ở trong nhóm này', 'Nhóm chặn hoặc không duyệt', 'Nhóm không còn']).map(function (x) { return '<button data-n="hong" data-v="' + x + '">' + x + '</button>'; }).join('') + '<button class="nho" data-n="thoi">Quay lại</button></div></div>';
     var mo = d && d.id === j.id;
     return (!tl && gan().length >= 6 ? '<div class="tb"><span>Bạn đã đăng ' + gan().length + ' nhóm trong 30 phút. Nghỉ một lát để Facebook không khoá tài khoản.</span></div>' : '')
@@ -108,6 +118,7 @@
     if (Q.khach.length) h += '<h2>Khách từ web, giao cho ai</h2>' + Q.khach.map(function (l) { return '<div class="o"><b>' + esc(l.ten || 'Khách') + '</b> ' + esc(l.sdt) + '<div class="d">' + nd(l) + '</div><div class="r"><select data-n="giao" data-v="' + esc(l.id) + '" aria-label="Giao cho"><option value="">Chưa giao</option>' + Q.ng.map(function (x) { return '<option' + (x.ten === l.assignedTo ? ' selected' : '') + '>' + esc(x.ten) + '</option>'; }).join('') + '</select></div></div>'; }).join('');
     h += '<h2>Mời người mới</h2><div class="o">' + (moiLink ? '<b>Link của ' + esc(moiLink.ten) + '</b><div class="d">Dùng được một lần, trong 3 ngày. Người nhận bấm vào là app biết ngay họ là ai.</div><div class="r"><button class="ch" data-n="guilink">Gửi qua Zalo</button><button data-n="cheplinkmoi">Chép link</button></div><button class="nho" data-n="moikhac">Mời người khác</button>' : '<label for="tenmoi">Tên người được mời</label><input id="tenmoi" maxlength="40" style="margin:8px 0 0"><div class="r"><button class="ch" data-n="taomoi" data-w="nv">Tạo link nhân viên</button><button data-n="taomoi" data-w="ql">Tạo link quản lý</button></div>') + '</div>';
     h += '<h2>Người trong nhóm</h2>' + Q.ng.map(function (x) { return '<div class="o"><b>' + esc(x.ten) + '</b> ' + (x.toi ? '(bạn)' : '') + '<div class="d">' + (x.vai === 'ql' ? 'Quản lý' : 'Nhân viên') + ', hôm nay đăng ' + x.xong + (x.bao ? '' : ', chưa bật thông báo') + '</div>' + (x.toi ? '' : '<button class="nho" data-n="doivai" data-v="' + esc(x.id) + '" data-w="' + (x.vai === 'ql' ? 'nv' : 'ql') + '">' + (x.vai === 'ql' ? 'Chuyển thành nhân viên' : 'Chuyển thành quản lý') + '</button><button class="nho do" data-n="xoa" data-v="' + esc(x.id) + '">' + (mat === x.id ? 'Bấm lần nữa để gỡ' : 'Gỡ khỏi app') + '</button>') + '</div>'; }).join('');
+    if (ttBao() === 'ok') h += '<button class="nho" data-n="thu">Gửi thử một thông báo tới máy này</button><br>';
     h += '<a class="nho" style="display:inline-flex;align-items:center" href="quan-tri.html">Mở bảng điều hành đầy đủ</a><br><button class="nho do" data-n="thoat">' + (mat === 'thoat' ? 'Bấm lần nữa để đăng xuất' : 'Đăng xuất máy này') + '</button>';
     return h + '</div></div>';
   }
@@ -136,15 +147,18 @@
   function batBao() {
     Notification.requestPermission().then(function (p) {
       if (p !== 'granted') { bao('Chưa bật được. Vào cài đặt thông báo của máy để cho phép.', 1); ve(); return; }
-      return dangKy().then(function (r) { bao(r && r.ok ? 'Đã bật thông báo' : (r && r.error) || 'Chưa bật được', !(r && r.ok)); ve(); });
+      return dangKy().then(function (r) { if (r && r.ok) return thuBao('Đã bật. '); bao((r && r.error) || 'Chưa bật được', 1); ve(); });
     });
+  }
+  function thuBao(dau) {
+    return goi({ commandType: 'APP_THU' }).then(function (r) { bao(r.ok && r.may ? (dau || '') + 'Vừa gửi một thông báo thử, vài giây nữa sẽ hiện.' : r.error || 'Máy chủ chưa gửi được, bạn thử lại giúp mình.', !(r.ok && r.may)); ve(); });
   }
   function dangKy() {
     return navigator.serviceWorker.ready.then(function (s) {
       return s.pushManager.getSubscription().then(function (c) {
         return c || goi({ commandType: 'APP_KHOA' }).then(function (k) { var b = atob(k.khoa.replace(/-/g, '+').replace(/_/g, '/')); return s.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: Uint8Array.from(b, function (x) { return x.charCodeAt(0); }) }); });
-      }).then(function (c) { return goi({ commandType: 'APP_PUSH', sub: { endpoint: c.endpoint } }).then(function (r) { if (r.ok) luu('dhPush', c.endpoint); return r; }); });
-    }).catch(function () { return { ok: false, error: 'Máy này chưa hỗ trợ thông báo.' }; });
+      }).then(function (c) { return goi({ commandType: 'APP_PUSH', sub: { endpoint: c.endpoint } }).then(function (r) { if (r.ok) luu('dhPush', c.endpoint); dkLoi = r.ok || r.mang ? '' : r.error || 'Máy chủ chưa ghi nhận.'; return r; }); });
+    }).catch(function () { dkLoi = 'Máy chưa đăng ký được với dịch vụ thông báo.'; return { ok: false, error: dkLoi }; });
   }
   document.addEventListener('click', function (e) {
     var b = e.target.closest('[data-n]'); if (!b || b.tagName === 'SELECT') return;
@@ -161,7 +175,9 @@
       return goi({ commandType: 'APP_TAO_MOI', accessKey: mq, ten: tq, vai: 'ql' }).then(function (r) { if (!r.ok) return r; return goi({ commandType: 'APP_MOI', ma: r.link.split('?moi=')[1], may: tenMay() }); }).then(function (r) { if (r.ok) { luu('dhSo', ''); giuThe(r.the); D = null; return tai(); } b.disabled = false; bao(/Sai hoặc thiếu/.test(r.error) ? 'Mã chưa đúng' : r.error, 1); });
     }
     if (n === 'cai') { if (cai) { cai.prompt(); cai.userChoice.then(function (c) { cai = null; if (c.outcome !== 'accepted') { boCai = Date.now(); luu('dhBoCai', boCai); } ve(); }); } else { boCai = Date.now(); luu('dhBoCai', boCai); ve(); bao('Bấm nút ⋮ của Chrome, chọn Thêm vào màn hình chính'); } return; }
-    if (n === 'bat') return batBao();
+    if (n === 'bat') { b.disabled = true; return batBao(); }
+    if (n === 'thu') { b.disabled = true; return dangKy().then(function (r) { if (r.ok) return thuBao(); bao(r.error, 1); ve(); }); }
+    if (n === 'cachios') return caiIos();
     if (n === 'tab') { tab = v; tay = true; lyDo = null; mat = false; A.querySelector('.g').scrollTop = 0; return ve(); }
     if (n === 'dagoi') { b.disabled = true; return goi(D.toi.vai === 'ql' ? { commandType: 'LEAD_SET', id: v, status: 'done', assignedTo: ((D.goi.filter(function (l) { return l.id === v; })[0] || {}).assignedTo) || D.toi.ten } : { commandType: 'STAFF_LEAD_DONE', id: v }).then(function (r) { return sauLenh(r, 'Đã ghi nhận'); }); }
     if (n === 'duyet') { b.disabled = true; return goi({ commandType: 'APP_DUYET', id: v, vai: w }).then(function (r) { return sauLenh(r, w === 'khong' ? 'Đã từ chối' : 'Đã duyệt'); }); }
@@ -190,5 +206,5 @@
   window.addEventListener('appinstalled', function () { cai = null; boCai = Date.now(); luu('dhBoCai', boCai); bao('Đã cài. Mở app Diên Hồng ngoài màn hình chính.'); if (D) ve(); });
   if ('serviceWorker' in navigator) { navigator.serviceWorker.register('sw.js').catch(function () {}); navigator.serviceWorker.addEventListener('message', function (e) { if (e.data && e.data.mo) { tab = e.data.mo; tay = true; if (D) ve(); } }); }
   setInterval(function () { if (!document.hidden && the && !ban && (!D || Date.now() - (tai.l || 0) > 40000)) tai(); }, 12000);
-  Promise.resolve(vao()).then(function () { if (the && D && 'Notification' in window && Notification.permission === 'granted' && 'PushManager' in window) dangKy(); });
+  Promise.resolve(vao()).then(function () { if (the && D && 'Notification' in window && Notification.permission === 'granted' && 'PushManager' in window) dangKy().then(function () { if (dkLoi) ve(); }); });
 })();
