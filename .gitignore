@@ -9,3 +9,7 @@ desktop.ini
 .DS_Store
 *.swp
 *~
+
+# File ban va tam, chi dung tren may (va-website.py, va-ket-qua*.txt...)
+# Chot an toan trong va-buoc4.bat coi may file nay la "file la" roi dung push
+va-*
