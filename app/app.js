@@ -78,6 +78,7 @@
   }
   function ve() {
     if (!D) return;
+    if (ADMIN && D.toi.vai === 'ql' && innerWidth >= 900) { location.replace('quan-tri.html'); return; }
     var f = document.activeElement; if (f && /TEXTAREA|INPUT|SELECT/.test(f.tagName) && A.contains(f) && !ban) return;
     var ql = D.toi.vai === 'ql', n1 = viec('comment').length, n2 = viec('post').length, n3 = D.goi.length, n4 = ql ? D.ql.cho.length : 0, y = (A.querySelector('.g') || {}).scrollTop || 0;
     if (!tay || (tab === 'ql' && !ql) || ['tl', 'dang', 'goi', 'ql'].indexOf(tab) < 0) tab = n3 ? 'goi' : n1 ? 'tl' : n2 ? 'dang' : ql ? 'ql' : 'tl';
@@ -107,7 +108,7 @@
     if (Q.khach.length) h += '<h2>Khách từ web, giao cho ai</h2>' + Q.khach.map(function (l) { return '<div class="o"><b>' + esc(l.ten || 'Khách') + '</b> ' + esc(l.sdt) + '<div class="d">' + nd(l) + '</div><div class="r"><select data-n="giao" data-v="' + esc(l.id) + '" aria-label="Giao cho"><option value="">Chưa giao</option>' + Q.ng.map(function (x) { return '<option' + (x.ten === l.assignedTo ? ' selected' : '') + '>' + esc(x.ten) + '</option>'; }).join('') + '</select></div></div>'; }).join('');
     h += '<h2>Mời người mới</h2><div class="o">' + (moiLink ? '<b>Link của ' + esc(moiLink.ten) + '</b><div class="d">Dùng được một lần, trong 3 ngày. Người nhận bấm vào là app biết ngay họ là ai.</div><div class="r"><button class="ch" data-n="guilink">Gửi qua Zalo</button><button data-n="cheplinkmoi">Chép link</button></div><button class="nho" data-n="moikhac">Mời người khác</button>' : '<label for="tenmoi">Tên người được mời</label><input id="tenmoi" maxlength="40" style="margin:8px 0 0"><div class="r"><button class="ch" data-n="taomoi" data-w="nv">Tạo link nhân viên</button><button data-n="taomoi" data-w="ql">Tạo link quản lý</button></div>') + '</div>';
     h += '<h2>Người trong nhóm</h2>' + Q.ng.map(function (x) { return '<div class="o"><b>' + esc(x.ten) + '</b> ' + (x.toi ? '(bạn)' : '') + '<div class="d">' + (x.vai === 'ql' ? 'Quản lý' : 'Nhân viên') + ', hôm nay đăng ' + x.xong + (x.bao ? '' : ', chưa bật thông báo') + '</div>' + (x.toi ? '' : '<button class="nho" data-n="doivai" data-v="' + esc(x.id) + '" data-w="' + (x.vai === 'ql' ? 'nv' : 'ql') + '">' + (x.vai === 'ql' ? 'Chuyển thành nhân viên' : 'Chuyển thành quản lý') + '</button><button class="nho do" data-n="xoa" data-v="' + esc(x.id) + '">' + (mat === x.id ? 'Bấm lần nữa để gỡ' : 'Gỡ khỏi app') + '</button>') + '</div>'; }).join('');
-    h += '<a class="nho" style="display:inline-flex;align-items:center" href="https://aidienhong.netlify.app/" target="_blank" rel="noopener">Mở trang điều hành và Đội AI</a><br><button class="nho do" data-n="thoat">' + (mat === 'thoat' ? 'Bấm lần nữa để đăng xuất' : 'Đăng xuất máy này') + '</button>';
+    h += '<a class="nho" style="display:inline-flex;align-items:center" href="quan-tri.html">Mở bảng điều hành đầy đủ</a><br><button class="nho do" data-n="thoat">' + (mat === 'thoat' ? 'Bấm lần nữa để đăng xuất' : 'Đăng xuất máy này') + '</button>';
     return h + '</div></div>';
   }
 
