@@ -1,0 +1,47 @@
+<!--
+  KHỐI VIDEO — Giúp việc Diên Hồng
+  Dán nguyên khối này vào trang nào muốn có video (đã có sẵn ở index.html).
+  Thêm clip mới: chép một <figure class="dh-video">…</figure>, đổi mã video
+  trong src và đổi dòng chú thích. Mã video là phần sau /shorts/ hoặc sau ?v=
+  trong đường dẫn YouTube.
+-->
+<div id="video" class="card">
+<h2>Video của trung tâm</h2>
+<p>Vài clip ngắn nói về cách thuê người và chính sách đổi người. Xem thêm tại <a href="https://www.youtube.com/@giupviecdienhong" target="_blank" rel="noopener">kênh YouTube Diên Hồng</a>.</p>
+
+<style>
+.dh-video-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:18px;max-width:720px;margin:18px auto 6px}
+.dh-video{margin:0}
+.dh-video-frame{position:relative;width:100%;padding-top:177.78%;border-radius:12px;overflow:hidden;background:#000}
+.dh-video-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.dh-video figcaption{margin-top:10px;font-size:15px;line-height:1.45;color:#333;text-align:center}
+</style>
+
+<div class="dh-video-grid">
+
+  <figure class="dh-video">
+    <div class="dh-video-frame">
+      <iframe src="https://www.youtube-nocookie.com/embed/VuZuyp4hNZ4"
+        title="Bố mẹ ở quê, con ở Hà Nội — thuê người chăm cụ thế nào?"
+        loading="lazy" referrerpolicy="strict-origin-when-cross-origin"
+        allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+        allowfullscreen></iframe>
+    </div>
+    <figcaption>Bố mẹ ở quê, con ở Hà Nội — thuê người chăm cụ thế nào?</figcaption>
+  </figure>
+
+  <figure class="dh-video">
+    <div class="dh-video-frame">
+      <iframe src="https://www.youtube-nocookie.com/embed/oBwMylyYFlE"
+        title="Chị ở gần làm hết việc, em ở xa gửi tiền về"
+        loading="lazy" referrerpolicy="strict-origin-when-cross-origin"
+        allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+        allowfullscreen></iframe>
+    </div>
+    <figcaption>Chị ở gần làm hết việc, em ở xa gửi tiền về</figcaption>
+  </figure>
+
+</div>
+
+<p style="text-align:center;margin-top:16px">Cần người giúp việc, chăm trẻ, chăm người già tại Hà Nội? Gọi <a href="tel:0343958091"><b>0343 958 091</b></a>.</p>
+</div>
