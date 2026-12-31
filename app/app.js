@@ -13,7 +13,7 @@
   function so(s) { return String(s || '').replace(/[^0-9+]/g, ''); }
   function gio(t) { var d = new Date(t), p = function (n) { return (n < 10 ? '0' : '') + n; }, h = p(d.getHours()) + ':' + p(d.getMinutes()); return d.toDateString() === new Date().toDateString() ? h + ' hôm nay' : h + ' ngày ' + d.getDate() + '/' + (d.getMonth() + 1); }
   function bao(s, x) { B.textContent = s; B.className = 'on' + (x ? ' loi' : ''); clearTimeout(bao.h); bao.h = setTimeout(function () { B.className = ''; }, x ? 5000 : 2800); }
-  function goi(b) { b.the = the; if (/^LEAD_/.test(b.commandType)) b.accessKey = the; return fetch(MAY, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(b) }).then(function (r) { return r.json(); }).catch(function () { return { ok: false, mang: true, error: 'Mạng yếu, chưa kết nối được.' }; }); }
+  function goi(b) { b.the = the; if (/^LEAD_/.test(b.commandType)) b.accessKey = the; return fetch(MAY, { method: 'POST', keepalive: b.commandType === 'STAFF_MARK', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(b) }).then(function (r) { return r.json(); }).catch(function () { return { ok: false, mang: true, error: 'Mạng yếu, chưa kết nối được.' }; }); }
   function giuThe(t) { the = t; luu('dhThe', t); if (window.caches) caches.open('dh-the').then(function (c) { return c.put('/app/the', new Response(t)); }).catch(function () {}); }
   function tenMay() { var m = UA.match(/Android [\d.]+; ([^;)]+)/); return IOS ? 'iPhone' : m && m[1] !== 'K' ? m[1].slice(0, 30) : AND ? 'Android' : 'Máy tính'; }
 
@@ -49,11 +49,25 @@
     if (!the) return ADMIN ? vaoAdmin(loi) : xinTen(loi);
     if (D) ve(); return tai();
   }
+  /* máy chủ có gì đổi không: hỏi nhẹ 5 giây một lần khi app đang mở, có đổi mới tải lại việc */
+  function nhip() {
+    if (!the || !D || document.hidden || ban || nhip.b) return; nhip.b = 1;
+    fetch(MAY, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: '{"commandType":"NHIP"}' }).then(function (r) { return r.json(); }).then(function (r) { nhip.b = 0; if (!r.ok || !r.n || r.n === nhip.n) return; var dau = !nhip.n; nhip.n = r.n; if (!dau || Date.now() - (tai.l || 0) > 8000) tai(); }).catch(function () { nhip.b = 0; });
+  }
+  /* việc đang hiện vừa có người khác làm: trả câu báo, bỏ việc đó khỏi máy này */
+  function matViec(r) {
+    var id = ve.id || '', mo = doc('dhMo', null); if (mo) id = mo.id; if (uu && !r.jobs.some(function (x) { return x.id === uu; })) { id = uu; uu = ''; }
+    if (!id) return ''; var x = r.jobs.filter(function (y) { return y.id === id; })[0], me = r.toi.ten, v = (r.vua || []).filter(function (y) { return y.id === id; })[0];
+    if (x && (!x.claimedBy || x.claimedBy === me)) { if (mo && mo.id === id && !x.claimedBy && Date.now() - (mo.t || 0) > 6000) { mo.t = Date.now(); luu('dhMo', mo); goi({ commandType: 'STAFF_MARK', kind: x.kind, id: id, action: 'claim' }); } return ''; }
+    if (mo && mo.id === id) luu('dhMo', null); if (!x && v && v.by === me) return '';
+    if (x) return x.claimedBy + (x.kind === 'comment' ? ' đang trả lời khách này' : ' đang đăng nhóm này');
+    return v ? (v.by || 'Người khác') + (v.ok ? (v.kind === 'comment' ? ' đã trả lời khách này' : ' đã đăng nhóm này') : ' đã bỏ bài này') : '';
+  }
   function tai() {
     if (!the) return Promise.resolve();
     tai.l = Date.now();
     return goi({ commandType: 'APP_VIEC' }).then(function (r) {
-      if (r.ok) { var cu = D; D = r; luu('dhViec', r); loi = ''; if (cu && r.jobs.some(function (j) { return j.san && !cu.jobs.some(function (k) { return k.id === j.id; }); })) { bao('AI vừa tìm thấy khách mới'); if (navigator.vibrate) try { navigator.vibrate(200); } catch (e) {} } ve(); return; }
+      if (r.ok) { var cu = D, matV = matViec(r); D = r; luu('dhViec', r); loi = ''; if (cu && r.jobs.some(function (j) { return j.san && !cu.jobs.some(function (k) { return k.id === j.id; }); })) { if (!matV) bao('AI vừa tìm thấy khách mới'); if (navigator.vibrate) try { navigator.vibrate(200); } catch (e) {} } if (matV) bao(matV); ve(!!matV); return; }
       if (r.cho) { D = null; choDuyet(); return; }
       if (r.la) { the = ''; D = null; luu('dhThe', ''); luu('dhViec', null); loi = 'Máy này không còn trong danh sách. Bạn xin vào lại giúp mình.'; vao(); return; }
       if (D) { loi = r.error; ve(); } else khung('<h1>Chưa tải được</h1><p>' + esc(r.error) + '</p><button class="to" data-n="lam">Thử lại</button>');
@@ -62,6 +76,7 @@
 
   /* ---------- việc ---------- */
   function an() { var o = doc('dhAn', {}), k = {}; Object.keys(o).forEach(function (i) { if (o[i] > Date.now()) k[i] = o[i]; }); return k; }
+  function nguoiLam(tl) { var l = D.jobs.filter(function (j) { return j.kind === (tl ? 'comment' : 'post') && j.claimedBy && j.claimedBy !== D.toi.ten; }), t = []; l.forEach(function (j) { if (t.indexOf(j.claimedBy) < 0) t.push(j.claimedBy); }); return l.length ? t.join(', ') + (tl ? ' đang trả lời ' + l.length + ' khách.' : ' đang đăng ' + l.length + ' nhóm.') : ''; }
   function dangDoc(j) { return j.san && j.cat && j.giu && Date.now() - j.at < 240000; }
   function viec(k) {
     var x = an(), a = ((D && D.jobs) || []).filter(function (j) { return j.kind === k && (!j.claimedBy || j.claimedBy === D.toi.ten) && !x[j.id]; });
@@ -90,21 +105,21 @@
     if (!CAI && !IOS && Date.now() - boCai > 86400000) return o('Cài app ra màn hình chính để mở nhanh.', 'cai', 'Cài');
     return '';
   }
-  function ve() {
+  function ve(ep) {
     if (!D) return;
     if (ADMIN && D.toi.vai === 'ql' && innerWidth >= 900) { location.replace('quan-tri.html'); return; }
-    var f = document.activeElement; if (f && /TEXTAREA|INPUT|SELECT/.test(f.tagName) && A.contains(f) && !ban) return;
+    var f = document.activeElement; if (f && /TEXTAREA|INPUT|SELECT/.test(f.tagName) && A.contains(f) && !ban && !ep) return;
     var ql = D.toi.vai === 'ql', n1 = viec('comment').length, n2 = viec('post').length, n3 = D.goi.length, n4 = ql ? D.ql.cho.length : 0, y = (A.querySelector('.g') || {}).scrollTop || 0;
     if (!tay || (tab === 'ql' && !ql) || ['tl', 'dang', 'goi', 'da', 'ql'].indexOf(tab) < 0) tab = n3 ? 'goi' : n1 ? 'tl' : n2 ? 'dang' : ql ? 'ql' : 'tl';
     var nut = function (k, t, n) { return '<button data-n="tab" data-v="' + k + '" class="' + (tab === k ? 'on' : '') + '" style="flex:1 1 auto;white-space:nowrap' + (ql ? ';font-size:14px' : '') + '">' + t + (n ? '<b>' + n + '</b>' : '') + '</button>'; };
     var h = '<div class="t">' + nut('tl', 'Trả lời', n1) + nut('dang', 'Đăng', n2) + nut('goi', 'Gọi', n3) + nut('da', 'Đã đăng', 0) + (ql ? nut('ql', 'Quản lý', n4) : '') + '</div>' + nhac() + (loi ? '<div class="tb"><span>' + esc(loi) + '</span></div>' : '');
     A.innerHTML = h + (tab === 'goi' ? veGoi() : tab === 'da' ? veDa() : tab === 'ql' ? veQl() : veViec());
     /* cùng một bài thì giữ chỗ đang đọc, sang bài khác thì về đầu */
-    var g = A.querySelector('.g'), jn = (tab === 'tl' || tab === 'dang') && dang(), kn = tab + (jn ? jn.id : ''); if (g) g.scrollTop = ve.k === kn ? y : 0; ve.k = kn;
+    var g = A.querySelector('.g'), jn = (tab === 'tl' || tab === 'dang') && dang(), kn = tab + (jn ? jn.id : ''); ve.id = jn ? jn.id : ''; if (g) g.scrollTop = ve.k === kn ? y : 0; ve.k = kn;
   }
   function veViec() {
     var j = dang(), tl = tab === 'tl', d = doc('dhMo', null);
-    if (!j) return '<div class="g"><div class="het"><div class="h">Hết việc rồi, ' + esc(D.toi.ten) + '</div>' + (tl && D.jobs.some(dangDoc) ? 'AI vừa thấy một bài, đang đọc cả bài rồi đưa ra đây.' : tl ? 'Khi AI tìm thấy khách cần người, app sẽ báo.' : 'Có bài mới sẽ hiện ở đây.') + (ttBao() === 'ok' ? '<p><button class="nho" data-n="thu">Gửi thử một thông báo</button></p>' : '') + '<p class="d">Cả nhóm đã xong ' + D.xong + ' việc hôm nay.</p></div></div>';
+    if (!j) return '<div class="g"><div class="het"><div class="h">Hết việc rồi, ' + esc(D.toi.ten) + '</div>' + (nguoiLam(tl) ? esc(nguoiLam(tl)) : tl && D.jobs.some(dangDoc) ? 'AI vừa thấy một bài, đang đọc cả bài rồi đưa ra đây.' : tl ? 'Khi AI tìm thấy khách cần người, app sẽ báo.' : 'Có bài mới sẽ hiện ở đây.') + (ttBao() === 'ok' ? '<p><button class="nho" data-n="thu">Gửi thử một thông báo</button></p>' : '') + '<p class="d">Cả nhóm đã xong ' + D.xong + ' việc hôm nay.</p></div></div>';
     if (lyDo === j.id) return '<div class="g"><div class="m ly"><div class="h">Vì sao không đăng được?</div>' + (tl ? ['Khách đã tìm được người', 'Bài của môi giới, không phải khách', 'Bài đã bị xoá', 'Tôi không bình luận được'] : ['Tôi chưa ở trong nhóm này', 'Nhóm chặn hoặc không duyệt', 'Nhóm không còn']).map(function (x) { return '<button data-n="hong" data-v="' + x + '">' + x + '</button>'; }).join('') + '<button class="nho" data-n="thoi">Quay lại</button></div></div>';
     var mo = d && d.id === j.id;
     var co = !tl || cauMo[j.id] || j.bl, gap = String(j.trich || j.rules || '').replace(/^Đoạn đầu bài, mở ra xem kỹ: /, '');
@@ -232,10 +247,10 @@
     if (n === 'kqkh') return ghiKq(b, { id: v, kq: 'khach' });
     if (n === 'luuso') { var ss = document.getElementById('sott').value; if (!ss.trim()) { document.getElementById('sott').focus(); return bao('Nhập số điện thoại giúp mình', 1); } return ghiKq(b, { kq: 'tt', so: ss }); }
     if (!j || ban) return;
-    if (n === 'mo') { chep(chu(j)); luu('dhMo', { id: j.id }); ve(); bao(j.nguoi ? 'Đã chép. Tìm bình luận của ' + j.nguoi + ', bấm Trả lời rồi dán.' : j.kind === 'comment' ? 'Đã chép. Nhấn giữ ô bình luận, chọn Dán.' : 'Đã chép. Bấm ô viết bài, nhấn giữ, chọn Dán.'); goi({ commandType: 'STAFF_MARK', kind: j.kind, id: j.id, action: 'claim' }).then(function (r) { if (!r.ok && !r.mang) { luu('dhMo', null); bao(r.error, 1); tai(); } }); return setTimeout(function () { moFb(j.url); }, 60); }
+    if (n === 'mo') { chep(chu(j)); luu('dhMo', { id: j.id, t: Date.now() }); ve(); bao(j.nguoi ? 'Đã chép. Tìm bình luận của ' + j.nguoi + ', bấm Trả lời rồi dán.' : j.kind === 'comment' ? 'Đã chép. Nhấn giữ ô bình luận, chọn Dán.' : 'Đã chép. Bấm ô viết bài, nhấn giữ, chọn Dán.'); goi({ commandType: 'STAFF_MARK', kind: j.kind, id: j.id, action: 'claim' }).then(function (r) { if (!r.ok && !r.mang) { luu('dhMo', null); bao(r.error, 1); tai(); } }); return setTimeout(function () { moFb(j.url); }, 60); }
     if (n === 'xemcau') { cauMo[j.id] = 1; ve(); var oc = A.querySelector('.du'); if (oc) oc.scrollIntoView({ block: 'nearest' }); return; }
     if (n === 'xong') return ghi(j, 'done', '', 'Đã ghi nhận');
-    if (n === 'sau') { sau[j.id] = Date.now(); return ve(); }
+    if (n === 'sau') { sau[j.id] = Date.now(); if (j.claimedBy === D.toi.ten) return ghi(j, 'release', '', 'Đã để sau, người khác làm được'); return ve(); }
     if (n === 'trungtam') return ghi(j, 'failed', 'Bài của môi giới, không phải khách', 'Đã lưu là trung tâm, lần sau không hiện nữa');
     if (n === 'khong') { lyDo = j.id; return ve(); }
     if (n === 'thoi') { lyDo = null; return ve(); }
@@ -257,7 +272,8 @@
   banMoi(); setInterval(function () { if (!document.hidden) banMoi(); }, 600000);
   window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); cai = e; if (D) ve(); });
   window.addEventListener('appinstalled', function () { cai = null; boCai = Date.now(); luu('dhBoCai', boCai); bao('Đã cài. Mở app Diên Hồng ngoài màn hình chính.'); if (D) ve(); });
-  if ('serviceWorker' in navigator) { navigator.serviceWorker.register('sw.js').catch(function () {}); navigator.serviceWorker.addEventListener('message', function (e) { if (e.data && e.data.mo) { tab = e.data.mo; uu = e.data.id || uu; tay = true; if (D) ve(); } }); }
-  setInterval(function () { if (!document.hidden && the && !ban && (!D || Date.now() - (tai.l || 0) > 40000)) tai(); }, 12000);
+  if ('serviceWorker' in navigator) { navigator.serviceWorker.register('sw.js').catch(function () {}); navigator.serviceWorker.addEventListener('message', function (e) { if (e.data && e.data.mo) { tab = e.data.mo; uu = e.data.id || uu; tay = true; if (D) ve(); if (the) tai(); } }); }
+  setInterval(function () { if (!document.hidden && the && !ban && (!D || Date.now() - (tai.l || 0) > 90000)) tai(); }, 12000);
+  setInterval(nhip, 5000);
   Promise.resolve(vao()).then(function () { if (the && D && 'Notification' in window && Notification.permission === 'granted' && 'PushManager' in window) dangKy().then(function () { if (dkLoi) ve(); }); });
 })();
