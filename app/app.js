@@ -93,7 +93,7 @@
     if (lyDo === j.id) return '<div class="g"><div class="m ly"><div class="h">Vì sao không đăng được?</div>' + (tl ? ['Khách đã tìm được người', 'Bài của môi giới, không phải khách', 'Bài đã bị xoá', 'Tôi không bình luận được'] : ['Tôi chưa ở trong nhóm này', 'Nhóm chặn hoặc không duyệt', 'Nhóm không còn']).map(function (x) { return '<button data-n="hong" data-v="' + x + '">' + x + '</button>'; }).join('') + '<button class="nho" data-n="thoi">Quay lại</button></div></div>';
     var mo = d && d.id === j.id;
     return (!tl && gan().length >= 6 ? '<div class="tb"><span>Bạn đã đăng ' + gan().length + ' nhóm trong 30 phút. Nghỉ một lát để Facebook không khoá tài khoản.</span></div>' : '')
-      + '<div class="g"><div class="tr"><div class="d">' + (tl ? 'Khách đang tìm người, ' + gio(j.at) : 'Đăng vào nhóm') + '</div><div class="h">' + esc(j.title) + '</div>' + (tl ? '<div class="k">' + esc(j.trich || j.rules) + '</div>' : '') + '</div><div class="du"><div class="d"><span>' + (tl ? 'Câu trả lời, sửa được' : 'Bài soạn sẵn, sửa được') + '</span>' + (j.san ? '<button class="nho" data-n="viet">Viết câu khác</button>' : '') + '</div><textarea id="chu" aria-label="Nội dung để dán">' + esc(chu(j)) + '</textarea></div></div>'
+      + '<div class="g"><div class="tr"><div class="d">' + (tl ? (j.nguoi ? 'Bình luận của ' + esc(j.nguoi) + ' trên ' + esc(j.platform) : 'Khách đang tìm người') + ', ' + gio(j.at) : 'Đăng vào nhóm') + '</div><div class="h">' + esc(j.title) + '</div>' + (tl ? '<div class="k">' + esc(j.trich || j.rules) + '</div>' : '') + '</div><div class="du"><div class="d"><span>' + (tl ? 'Câu trả lời, sửa được' : 'Bài soạn sẵn, sửa được') + '</span>' + (j.san ? '<button class="nho" data-n="viet">Viết câu khác</button>' : '') + '</div><textarea id="chu" aria-label="Nội dung để dán">' + esc(chu(j)) + '</textarea></div></div>'
       + '<div class="c">' + (mo ? '<button class="to xg" data-n="xong"' + (ban ? ' disabled' : '') + '>' + (ban ? 'Đang ghi...' : 'Đã đăng, sang bài tiếp') + '</button>' : '<button class="to" data-n="mo">' + (tl ? 'Chép và mở bài của khách' : 'Chép và mở nhóm') + '</button>')
       + '<div class="p">' + (mo ? '<button class="nho" data-n="mo">Chép và mở lại</button>' : '<button class="nho" data-n="sau">Để sau</button>') + '<button class="nho" data-n="khong">Không đăng được</button></div></div>';
   }
@@ -118,7 +118,8 @@
     try { k = document.execCommand('copy'); } catch (e) {} x.remove(); if (navigator.clipboard) navigator.clipboard.writeText(t).catch(function () {}); return k;
   }
   function moFb(u) {
-    if (AND) location.href = 'intent://' + u.replace(/^https?:\/\//, '') + '#Intent;scheme=https;package=com.facebook.katana;S.browser_fallback_url=' + encodeURIComponent(u) + ';end';
+    var goiApp = /tiktok\.com\//.test(u) ? 'com.ss.android.ugc.trill' : /youtube\.com\//.test(u) ? 'com.google.android.youtube' : 'com.facebook.katana';
+    if (AND) location.href = 'intent://' + u.replace(/^https?:\/\//, '') + '#Intent;scheme=https;package=' + goiApp + ';S.browser_fallback_url=' + encodeURIComponent(u) + ';end';
     else window.open(u, '_blank', 'noopener');
   }
   function sauLenh(r, ok) { ban = ''; if (r.ok) { if (ok) bao(ok); return tai(); } bao(r.error, 1); if (r.la) return tai(); ve(); }
@@ -172,7 +173,7 @@
     if (n === 'cheplinkmoi') { chep(moiLink.link); return bao('Đã chép link'); }
     if (n === 'moikhac') { moiLink = null; return ve(); }
     if (!j || ban) return;
-    if (n === 'mo') { chep(chu(j)); luu('dhMo', { id: j.id }); ve(); bao(j.kind === 'comment' ? 'Đã chép. Nhấn giữ ô bình luận, chọn Dán.' : 'Đã chép. Bấm ô viết bài, nhấn giữ, chọn Dán.'); goi({ commandType: 'STAFF_MARK', kind: j.kind, id: j.id, action: 'claim' }).then(function (r) { if (!r.ok && !r.mang) { luu('dhMo', null); bao(r.error, 1); tai(); } }); return setTimeout(function () { moFb(j.url); }, 60); }
+    if (n === 'mo') { chep(chu(j)); luu('dhMo', { id: j.id }); ve(); bao(j.nguoi ? 'Đã chép. Tìm bình luận của ' + j.nguoi + ', bấm Trả lời rồi dán.' : j.kind === 'comment' ? 'Đã chép. Nhấn giữ ô bình luận, chọn Dán.' : 'Đã chép. Bấm ô viết bài, nhấn giữ, chọn Dán.'); goi({ commandType: 'STAFF_MARK', kind: j.kind, id: j.id, action: 'claim' }).then(function (r) { if (!r.ok && !r.mang) { luu('dhMo', null); bao(r.error, 1); tai(); } }); return setTimeout(function () { moFb(j.url); }, 60); }
     if (n === 'xong') return ghi(j, 'done', '', 'Đã ghi nhận');
     if (n === 'sau') { sau[j.id] = Date.now(); return ve(); }
     if (n === 'khong') { lyDo = j.id; return ve(); }
