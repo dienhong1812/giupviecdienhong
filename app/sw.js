@@ -1,4 +1,4 @@
-const KHO = 'dh-app-6', MAY = 'https://script.google.com/macros/s/AKfycbz-I4N56aKuo2OijaFBNRG7wqqWe-9qKgPy0ecBopMy1ZOYEfmu2Nhh1CVAE5mDNzLj/exec';
+const KHO = 'dh-app-7', MAY = 'https://script.google.com/macros/s/AKfycbz-I4N56aKuo2OijaFBNRG7wqqWe-9qKgPy0ecBopMy1ZOYEfmu2Nhh1CVAE5mDNzLj/exec';
 self.addEventListener('install', (e) => { self.skipWaiting(); e.waitUntil(caches.open(KHO).then((c) => c.addAll(['./', 'app.js', 'icon-192.png']))); });
 self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch', (e) => {
@@ -24,6 +24,8 @@ self.addEventListener('push', (e) => e.waitUntil((async () => {
     const moi = d.ds.filter((j) => !cu.includes(j.id)).slice(0, 4);
     for (const j of moi) { n++; await hienKhach(j); }
     await k.put('/app/dabao', new Response(JSON.stringify(cu.concat(moi.map((j) => j.id)).slice(-200))));
+    /* nhiều người muốn đi làm thì gộp một thông báo */
+    const lam = (d.lam || []).filter((j) => !cu.includes(j.id)); if (lam.length) { n++; moi.push(...lam); await hien(lam.length + ' người muốn đi làm', lam.map((j) => j.nguoi + (j.khu ? ', ' + j.khu : '')).join('\n'), 'lam', { mo: 'tl', id: lam[0].id }); await k.put('/app/dabao', new Response(JSON.stringify(cu.concat(moi.map((j) => j.id)).slice(-200)))); }
     if (!n && d.ds.length) { n++; await hienKhach(d.ds[0]); }
   }
   if (!n) await hien('Có việc mới', 'Bấm để mở app Diên Hồng.', 'viec', { mo: '' });
