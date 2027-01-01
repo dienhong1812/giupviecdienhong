@@ -77,10 +77,10 @@
   /* ---------- việc ---------- */
   function an() { var o = doc('dhAn', {}), k = {}; Object.keys(o).forEach(function (i) { if (o[i] > Date.now()) k[i] = o[i]; }); return k; }
   function nguoiLam(tl) { var l = D.jobs.filter(function (j) { return j.kind === (tl ? 'comment' : 'post') && j.claimedBy && j.claimedBy !== D.toi.ten; }), t = []; l.forEach(function (j) { if (t.indexOf(j.claimedBy) < 0) t.push(j.claimedBy); }); return l.length ? t.join(', ') + (tl ? ' đang trả lời ' + l.length + ' khách.' : ' đang đăng ' + l.length + ' nhóm.') : ''; }
-  function dangDoc(j) { return j.san && j.cat && j.giu && Date.now() - j.at < 240000; }
+  function dangDoc(j) { return j.san && (j.cat || j.bl === 1) && j.giu && Date.now() - j.at < 240000; }
   function viec(k) {
     var x = an(), a = ((D && D.jobs) || []).filter(function (j) { return j.kind === k && (!j.claimedBy || j.claimedBy === D.toi.ten) && !x[j.id]; });
-    a.sort(function (m, n) { return (sau[m.id] || 0) - (sau[n.id] || 0) || (k === 'comment' ? n.at - m.at : m.at - n.at); });
+    a.sort(function (m, n) { return (sau[m.id] || 0) - (sau[n.id] || 0) || (m.lb === 'lam') - (n.lb === 'lam') || (k === 'comment' ? n.at - m.at : m.at - n.at); });
     /* bài AI đang đọc nốt thì khoan đưa ra, tối đa 4 phút */
     a = a.filter(function (j) { return !dangDoc(j) || j.id === uu; });
     if (uu) a.sort(function (m, n) { return (n.id === uu) - (m.id === uu); });
@@ -120,15 +120,35 @@
   function veViec() {
     var j = dang(), tl = tab === 'tl', d = doc('dhMo', null);
     if (!j) return '<div class="g"><div class="het"><div class="h">Hết việc rồi, ' + esc(D.toi.ten) + '</div>' + (nguoiLam(tl) ? esc(nguoiLam(tl)) : tl && D.jobs.some(dangDoc) ? 'AI vừa thấy một bài, đang đọc cả bài rồi đưa ra đây.' : tl ? 'Khi AI tìm thấy khách cần người, app sẽ báo.' : 'Có bài mới sẽ hiện ở đây.') + (ttBao() === 'ok' ? '<p><button class="nho" data-n="thu">Gửi thử một thông báo</button></p>' : '') + '<p class="d">Cả nhóm đã xong ' + D.xong + ' việc hôm nay.</p></div></div>';
-    if (lyDo === j.id) return '<div class="g"><div class="m ly"><div class="h">Vì sao không đăng được?</div>' + (tl ? ['Khách đã tìm được người', 'Bài của môi giới, không phải khách', 'Bài đã bị xoá', 'Tôi không bình luận được'] : ['Tôi chưa ở trong nhóm này', 'Nhóm chặn hoặc không duyệt', 'Nhóm không còn']).map(function (x) { return '<button data-n="hong" data-v="' + x + '">' + x + '</button>'; }).join('') + '<button class="nho" data-n="thoi">Quay lại</button></div></div>';
+    if (lyDo === j.id) return '<div class="g"><div class="m ly"><div class="h">Vì sao không đăng được?</div>' + (tl ? (j.bl ? ['Không liên quan', 'Đã liên hệ rồi', 'Bình luận đã bị xoá', 'Tôi không trả lời được'] : ['Khách đã tìm được người', 'Bài của môi giới, không phải khách', 'Bài đã bị xoá', 'Tôi không bình luận được']) : ['Tôi chưa ở trong nhóm này', 'Nhóm chặn hoặc không duyệt', 'Nhóm không còn']).map(function (x) { return '<button data-n="hong" data-v="' + x + '">' + x + '</button>'; }).join('') + '<button class="nho" data-n="thoi">Quay lại</button></div></div>';
     var mo = d && d.id === j.id;
     var co = !tl || cauMo[j.id] || j.bl, gap = String(j.trich || j.rules || '').replace(/^Đoạn đầu bài, mở ra xem kỹ: /, '');
     return (!tl && gan().length >= 6 ? '<div class="tb"><span>Bạn đã đăng ' + gan().length + ' nhóm trong 30 phút. Nghỉ một lát để Facebook không khoá tài khoản.</span></div>' : '')
-      + '<div class="g"><div class="tr"><div class="d">' + (tl ? (j.nguoi ? 'Bình luận của ' + esc(j.nguoi) + ' trên ' + esc(j.platform) + ', ' : '') + gio(j.at) + (j.nhom ? ', ' + esc(j.nhom) : '') : 'Đăng vào nhóm') + '</div><div class="h">' + esc(j.title) + '</div>' + (tl && j.nghi ? '<div class="d" style="color:#8f1d1d;font-weight:600">Người hoặc số này đã đăng ' + j.nghi + ' bài khác nhau, có thể là trung tâm.</div>' : '') + (tl && j.cat ? '<div class="d" style="color:#5b3a00;font-weight:600">Mới có đoạn đầu, AI chưa đọc được cả bài.</div>' : '') + '</div>'
-      + (tl && gap ? '<div class="bai">' + esc(gap) + '</div>' : '')
+      + '<div class="g"><div class="tr"><div class="d">' + (tl ? (j.nguoi ? 'Bình luận của ' + esc(j.nguoi) + ' trên ' + esc(j.platform) + ', ' : '') + gio(j.at) + (j.nhom ? ', ' + esc(j.nhom) : '') : 'Đăng vào nhóm') + '</div><div class="h">' + esc(j.title) + '</div>' + (tl && j.ranh ? '<div class="d">Rảnh: ' + esc(j.ranh) + '</div>' : '') + (tl && j.nghi ? '<div class="d" style="color:#8f1d1d;font-weight:600">Người hoặc số này đã đăng ' + j.nghi + ' bài khác nhau, có thể là trung tâm.</div>' : '') + (tl && j.cat ? '<div class="d" style="color:#5b3a00;font-weight:600">Mới có đoạn đầu, AI chưa đọc được cả bài.</div>' : '') + '</div>'
+      + (tl && gap ? '<div class="bai">' + esc(gap) + '</div>' : '') + (tl && j.bl ? lienHe(j) : '')
       + (co ? '<div class="du"><div class="d"><span>' + (tl ? 'Câu trả lời, sửa được' : 'Bài soạn sẵn, sửa được') + '</span>' + (j.san ? '<button class="nho" data-n="viet">Viết câu khác</button>' : '') + '</div><textarea id="chu" aria-label="Nội dung để dán">' + esc(chu(j)) + '</textarea></div>' : '<div class="xc"><button class="nho" data-n="xemcau">Xem câu trả lời soạn sẵn</button></div>') + '</div>'
       + '<div class="c">' + (mo ? '<button class="to xg" data-n="xong"' + (ban ? ' disabled' : '') + '>' + (ban ? 'Đang ghi...' : 'Đã đăng, sang bài tiếp') + '</button>' : '<button class="to" data-n="mo">' + (tl ? (j.bl ? 'Chép và mở bình luận' : 'Đúng khách, mở bài') : 'Chép và mở nhóm') + '</button>')
       + '<div class="p">' + (tl && j.san && !j.bl ? '<button class="nho" data-n="trungtam">Là trung tâm, bỏ</button>' : '') + (mo ? '<button class="nho" data-n="mo">Chép và mở lại</button>' : '<button class="nho" data-n="sau">Để sau</button>') + '<button class="nho" data-n="khong">' + (tl ? 'Lý do khác' : 'Không đăng được') + '</button></div></div>';
+  }
+  function lienHe(x) { return x.sdt ? '<div class="r" style="margin:0 16px 14px"><a class="ch" href="tel:' + esc(x.sdt) + '">Gọi ' + esc(x.sdt) + '</a><a href="https://zalo.me/' + esc(x.sdt) + '" target="_blank" rel="noopener">Zalo</a></div>' : ''; }
+  /* ---------- quản lý: ai bình luận dưới bài của trung tâm ---------- */
+  var UV = null, uvLuc = 0, xemUv = false, locUv = 'lam';
+  function taiUv() { uvLuc = Date.now(); return goi({ commandType: 'STAFF_SAN_UV' }).then(function (r) { if (r.ok) UV = r.uv; else UV = UV || []; if (tab === 'ql') ve(); }); }
+  function theUv() {
+    if (!UV || Date.now() - uvLuc > 60000) taiUv();
+    var l = UV || [], dem = function (k) { return l.filter(function (x) { return x.lb === k && !x.xong; }).length; };
+    return '<h2>Bình luận dưới bài của trung tâm</h2><div class="so"><div><b>' + dem('lam') + '</b>muốn đi làm</div><div><b>' + dem('khach') + '</b>hỏi thuê</div><div><b>' + dem('hoi') + '</b>hỏi thêm</div></div><div class="r" style="margin:10px 0 0"><button class="ch" data-n="xemuv">' + (UV ? 'Xem danh sách' : 'Đang tải...') + '</button></div>';
+  }
+  function veUv() {
+    if (!UV || Date.now() - uvLuc > 60000) taiUv();
+    var ten = { lam: 'Muốn đi làm', khach: 'Hỏi thuê', hoi: 'Hỏi thêm', xong: 'Đã trả lời' }, lay = function (k) { return (UV || []).filter(function (x) { return k === 'xong' ? x.xong : x.lb === k && !x.xong; }); }, l = lay(locUv);
+    return '<div class="g"><div class="m"><button class="nho" data-n="dongu" style="margin-bottom:8px">Quay lại Quản lý</button><div class="r" style="margin:0 0 14px">' + Object.keys(ten).map(function (k) { return '<button data-n="locuv" data-v="' + k + '" class="' + (locUv === k ? 'ch' : '') + '" style="min-width:44%">' + ten[k] + ' (' + lay(k).length + ')</button>'; }).join('') + '</div>'
+      + (!UV ? '<div class="het">Đang tải...</div>' : !l.length ? '<div class="het">' + (locUv === 'xong' ? 'Chưa trả lời ai.' : 'Không còn ai đang chờ.') + '</div>' : l.map(function (x) {
+        return '<div class="o"><b>' + esc(x.nguoi) + '</b><div class="d">' + gio(x.at) + (x.nhom ? ', ' + esc(x.nhom) : '') + '</div><div style="margin-top:6px;white-space:pre-wrap;overflow-wrap:anywhere">' + esc(x.trich) + '</div>' + (x.khu || x.ranh ? '<div class="d" style="margin-top:6px">' + esc([x.khu, x.ranh && 'rảnh ' + x.ranh].filter(Boolean).join(', ')) + '</div>' : '')
+          + (x.xong ? '<div class="d" style="margin-top:6px">' + (x.goi ? esc(x.goi) + ' đã liên hệ' : x.by === 'Trả lời thẳng trên Facebook' ? 'Đã trả lời thẳng trên Facebook' : esc(x.by) + ' đã trả lời') + '</div>' : '')
+          + (x.sdt ? '<div class="r"><a class="ch" href="tel:' + esc(x.sdt) + '">Gọi ' + esc(x.sdt) + '</a><a href="https://zalo.me/' + esc(x.sdt) + '" target="_blank" rel="noopener">Zalo</a></div>' : '')
+          + '<div class="r">' + (x.xong ? '<button data-n="mouv" data-v="' + esc(x.id) + '">Xem bình luận</button>' : '<button' + (x.sdt ? '' : ' class="ch"') + ' data-n="tluv" data-v="' + esc(x.id) + '">Trả lời</button>') + (x.goi ? '' : '<button data-n="lhuv" data-v="' + esc(x.id) + '">Đã liên hệ</button>') + (x.xong ? '' : '<button data-n="bouv" data-v="' + esc(x.id) + '">Bỏ</button>') + '</div></div>';
+      }).join('')) + '</div></div>';
   }
   /* ---------- đã đăng: theo dõi bài đã trả lời, gọi rồi thì ghi kết quả ---------- */
   var DA = null, daTai = 0, hoiSo = '', chiToi = false, soTT = '', soMoi = '';
@@ -163,9 +183,11 @@
     return '<div class="g"><div class="m">' + (D.goi.length ? D.goi.map(function (l) { return '<div class="o gap"><div class="d">Để số lúc ' + gio(l.at) + '</div><b>' + esc(l.ten || 'Khách chưa để tên') + '</b><div>' + nd(l) + '</div><div class="r"><a class="ch" href="tel:' + so(l.sdt) + '">Gọi ' + esc(l.sdt) + '</a><a href="https://zalo.me/' + so(l.sdt) + '" target="_blank" rel="noopener">Zalo</a></div><div class="r"><button data-n="dagoi" data-v="' + esc(l.id) + '">Đã gọi xong</button></div></div>'; }).join('') : '<div class="het">Chưa có khách nào cần gọi.<br>Khách điền form trên web sẽ hiện ở đây.</div>') + '</div></div>';
   }
   function veQl() {
+    if (xemUv) return veUv();
     var Q = D.ql, h = '<div class="g"><div class="m">';
     if (Q.cho.length) h += '<h2>Xin vào app</h2>' + Q.cho.map(function (x) { var sq = (x.may.match(/^QL(\d\d) /) || [])[1]; if (sq) return '<div class="o gap"><b>' + esc(x.ten) + '</b> xin quyền quản lý<div class="d">' + esc(x.may.slice(5)) + ', lúc ' + gio(x.at) + '</div><div style="font-size:40px;font-weight:700;line-height:1.2">' + sq + '</div><div class="d">Chỉ cho vào khi số này giống số đang hiện trên máy của bạn. Quản lý xem được số điện thoại khách.</div><div class="r"><button class="ch" data-n="duyet" data-v="' + esc(x.id) + '" data-w="ql">Đúng số, cho vào</button><button data-n="duyet" data-v="' + esc(x.id) + '" data-w="khong">Từ chối</button></div></div>'; return '<div class="o gap"><b>' + esc(x.ten) + '</b><div class="d">' + esc(x.may) + ', lúc ' + gio(x.at) + (x.trung ? '. Trùng tên người đang có: duyệt nếu đúng là máy mới của họ.' : '') + '</div><div class="r"><button class="ch" data-n="duyet" data-v="' + esc(x.id) + '" data-w="nv">Nhận làm nhân viên</button></div><div class="r"><button data-n="duyet" data-v="' + esc(x.id) + '" data-w="ql">Quản lý</button><button data-n="duyet" data-v="' + esc(x.id) + '" data-w="khong">Từ chối</button></div></div>'; }).join('');
     h += '<h2>Hôm nay</h2><div class="so"><div><b>' + D.xong + '</b>đã đăng</div><div><b>' + Q.goiHomNay + '</b>đã gọi</div><div><b>' + Q.san.doc + '</b>bài AI đọc</div><div><b>' + Q.san.khach + '</b>khách AI thấy</div></div>';
+    h += theUv();
     if (Q.khach.length) h += '<h2>Khách từ web, giao cho ai</h2>' + Q.khach.map(function (l) { return '<div class="o"><b>' + esc(l.ten || 'Khách') + '</b> ' + esc(l.sdt) + '<div class="d">' + nd(l) + '</div><div class="r"><select data-n="giao" data-v="' + esc(l.id) + '" aria-label="Giao cho"><option value="">Chưa giao</option>' + Q.ng.map(function (x) { return '<option' + (x.ten === l.assignedTo ? ' selected' : '') + '>' + esc(x.ten) + '</option>'; }).join('') + '</select></div></div>'; }).join('');
     h += '<h2>Mời người mới</h2><div class="o">' + (moiLink ? '<b>Link của ' + esc(moiLink.ten) + '</b><div class="d">Dùng được một lần, trong 3 ngày. Người nhận bấm vào là app biết ngay họ là ai.</div><div class="r"><button class="ch" data-n="guilink">Gửi qua Zalo</button><button data-n="cheplinkmoi">Chép link</button></div><button class="nho" data-n="moikhac">Mời người khác</button>' : '<label for="tenmoi">Tên người được mời</label><input id="tenmoi" maxlength="40" style="margin:8px 0 0"><div class="r"><button class="ch" data-n="taomoi" data-w="nv">Tạo link nhân viên</button><button data-n="taomoi" data-w="ql">Tạo link quản lý</button></div>') + '</div>';
     h += '<h2>Người trong nhóm</h2>' + Q.ng.map(function (x) { return '<div class="o"><b>' + esc(x.ten) + '</b> ' + (x.toi ? '(bạn)' : '') + '<div class="d">' + (x.vai === 'ql' ? 'Quản lý' : 'Nhân viên') + ', hôm nay đăng ' + x.xong + (x.bao ? '' : ', chưa bật thông báo') + '</div>' + (x.toi ? '' : '<button class="nho" data-n="doivai" data-v="' + esc(x.id) + '" data-w="' + (x.vai === 'ql' ? 'nv' : 'ql') + '">' + (x.vai === 'ql' ? 'Chuyển thành nhân viên' : 'Chuyển thành quản lý') + '</button><button class="nho do" data-n="xoa" data-v="' + esc(x.id) + '">' + (mat === x.id ? 'Bấm lần nữa để gỡ' : 'Gỡ khỏi app') + '</button>') + '</div>'; }).join('');
@@ -229,7 +251,12 @@
     if (n === 'bat') { b.disabled = true; return batBao(); }
     if (n === 'thu') { b.disabled = true; return dangKy().then(function (r) { if (r.ok) return thuBao(); bao(r.error, 1); ve(); }); }
     if (n === 'cachios') return caiIos();
-    if (n === 'tab') { tab = v; tay = true; lyDo = null; mat = false; A.querySelector('.g').scrollTop = 0; return ve(); }
+    if (n === 'xemuv' || n === 'dongu') { xemUv = n === 'xemuv'; ve.k = ''; return ve(); }
+    if (n === 'locuv') { locUv = v; ve.k = ''; return ve(); }
+    if (n === 'mouv') { var xu = (UV || []).filter(function (x) { return x.id === v; })[0]; if (xu) moFb(xu.url); return; }
+    if (n === 'tluv') { if (!D.jobs.some(function (x) { return x.id === v && (!x.claimedBy || x.claimedBy === D.toi.ten); })) { bao('Người khác đang trả lời người này', 1); return taiUv(); } luu('dhMo', null); uu = v; tab = 'tl'; tay = true; return ve(); }
+    if (n === 'lhuv' || n === 'bouv') { b.disabled = true; return goi({ commandType: 'STAFF_SAN_UV', id: v, viec: n === 'bouv' ? 'bo' : 'goi' }).then(function (r) { if (!r.ok) { b.disabled = false; return bao(r.error, 1); } UV = r.uv; uvLuc = Date.now(); bao(n === 'bouv' ? 'Đã bỏ' : 'Đã ghi là đã liên hệ'); ve(); tai(); }); }
+    if (n === 'tab') { xemUv = false; tab = v; tay = true; lyDo = null; mat = false; A.querySelector('.g').scrollTop = 0; return ve(); }
     if (n === 'dagoi') { b.disabled = true; return goi(D.toi.vai === 'ql' ? { commandType: 'LEAD_SET', id: v, status: 'done', assignedTo: ((D.goi.filter(function (l) { return l.id === v; })[0] || {}).assignedTo) || D.toi.ten } : { commandType: 'STAFF_LEAD_DONE', id: v }).then(function (r) { return sauLenh(r, 'Đã ghi nhận'); }); }
     if (n === 'duyet') { b.disabled = true; return goi({ commandType: 'APP_DUYET', id: v, vai: w }).then(function (r) { return sauLenh(r, w === 'khong' ? 'Đã từ chối' : 'Đã duyệt'); }); }
     if (n === 'doivai') { b.disabled = true; return goi({ commandType: 'APP_SUA', id: v, vai: w }).then(function (r) { return sauLenh(r, 'Đã đổi quyền'); }); }
